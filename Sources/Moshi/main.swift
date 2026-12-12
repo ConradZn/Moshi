@@ -319,10 +319,16 @@ if CommandLine.arguments.count >= 3 && CommandLine.arguments[1] == "--render-scr
     app.setActivationPolicy(.prohibited)
 
     let catalog = AppCatalog()
+    let prevLang = catalog.language
+    catalog.language = .en
     let deadline = Date().addingTimeInterval(10.0)
     while (catalog.isLoading || catalog.apps.isEmpty) && Date() < deadline {
         RunLoop.main.run(until: Date().addingTimeInterval(0.1))
     }
+    // Use English app names for marketing screenshots so default showcase is 100% English
+    catalog.apps = catalog.apps.map {
+        LaunchAppItem(id: $0.id, name: $0.englishName, englishName: $0.englishName, url: $0.url, category: $0.category, isUtility: $0.isUtility)
+    }.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
     RunLoop.main.run(until: Date().addingTimeInterval(0.25))
 
     let motion = LauncherMotionState()
@@ -391,6 +397,7 @@ if CommandLine.arguments.count >= 3 && CommandLine.arguments[1] == "--render-scr
     capture(dark: true, listMode: false, filename: "dark.png")
     capture(dark: false, listMode: false, filename: "light.png")
     capture(dark: true, listMode: true, filename: "list.png")
+    catalog.language = prevLang
     exit(0)
 }
 
