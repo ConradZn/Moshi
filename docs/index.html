@@ -172,23 +172,16 @@
       background-clip: text;
       color: transparent;
     }
-    .hero-line-with-icon {
-      display: inline-flex;
-      align-items: center;
-      gap: 18px;
-      flex-wrap: wrap;
+    .cta-app-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: 13px;
+      display: block;
+      flex-shrink: 0;
+      box-shadow: 0 10px 24px rgba(17, 19, 24, 0.16);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .hero-inline-icon {
-      width: clamp(48px, 6vw, 70px);
-      height: clamp(48px, 6vw, 70px);
-      border-radius: 17px;
-      display: inline-block;
-      transform: rotate(-4deg);
-      box-shadow: 0 14px 32px rgba(17, 19, 24, 0.18);
-      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-      vertical-align: middle;
-    }
-    .hero-inline-icon:hover { transform: rotate(2deg) scale(1.05); }
+    .cta-app-icon:hover { transform: translateY(-2px) scale(1.04); }
 
     .hero-subtitle {
       font-family: var(--font-display);
@@ -733,10 +726,7 @@
       <div class="hero-content">
         <h1>
           <span data-i18n="h1_1">Your Apps,</span><br />
-          <span class="hero-line-with-icon">
-            <span class="hero-accent-line" data-i18n="h1_2">Right Where</span>
-            <img class="hero-inline-icon" src="./favicon.svg?v=3" alt="Moshi icon" />
-          </span><br />
+          <span class="hero-accent-line" data-i18n="h1_2">Right Where</span><br />
           <span data-i18n="h1_3">They Belong</span>
         </h1>
 
@@ -748,6 +738,7 @@
         </p>
 
         <div class="cta-row">
+          <img class="cta-app-icon" src="./favicon.svg?v=3" alt="Moshi icon" />
           <a class="btn-primary" href="https://github.com/ConradZn/Moshi/releases/download/v1.0.0/Moshi-v1.0.dmg">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></svg>
             <span data-i18n="ctaDownload">Download Moshi</span>
