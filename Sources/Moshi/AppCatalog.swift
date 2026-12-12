@@ -11,16 +11,14 @@ enum AppCategory: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
-    var localizedTitle: String {
-        let isCzech = (Locale.preferredLanguages.first?.lowercased().hasPrefix("cs") == true)
-        if !isCzech { return rawValue }
+    func localizedTitle(_ s: MoshiStrings) -> String {
         switch self {
-        case .all: return "Vše"
-        case .social: return "Sociální"
-        case .creativity: return "Kreativita"
-        case .productivity: return "Produktivita"
-        case .utilities: return "Utility"
-        case .other: return "Ostatní"
+        case .all: return s.catAll
+        case .social: return s.catSocial
+        case .creativity: return s.catCreativity
+        case .productivity: return s.catProductivity
+        case .utilities: return s.catUtilities
+        case .other: return s.catOther
         }
     }
 }
@@ -37,6 +35,12 @@ struct LaunchAppItem: Identifiable, Hashable {
 final class AppCatalog: ObservableObject {
     @Published var apps: [LaunchAppItem] = []
     @Published var isLoading: Bool = false
+    @Published var language: MoshiLang {
+        didSet { UserDefaults.standard.set(language.rawValue, forKey: "Moshi.language") }
+    }
+    @Published var hiddenAppPaths: Set<String> = [] {
+        didSet { UserDefaults.standard.set(Array(hiddenAppPaths), forKey: "Moshi.hiddenAppPaths") }
+    }
     @Published var showUtilities: Bool = true {
         didSet { UserDefaults.standard.set(showUtilities, forKey: "Moshi.showUtilities") }
     }
@@ -47,12 +51,23 @@ final class AppCatalog: ObservableObject {
         didSet { UserDefaults.standard.set(hotkeyEnabled, forKey: "Moshi.hotkeyEnabled") }
     }
 
+    var strings: MoshiStrings { MoshiStrings.forLang(language) }
+
     /// Pre-rasterized bitmap icons keyed by app.id so scrolling never decodes .icns on the main thread.
     private var iconCache: [String: NSImage] = [:]
     private let cacheLock = NSLock()
 
     init() {
         let defaults = UserDefaults.standard
+        if let savedLang = defaults.string(forKey: "Moshi.language"),
+           let parsed = MoshiLang(rawValue: savedLang) {
+            self.language = parsed
+        } else {
+            self.language = MoshiLang.systemDefault
+        }
+        if let savedHidden = defaults.stringArray(forKey: "Moshi.hiddenAppPaths") {
+            self.hiddenAppPaths = Set(savedHidden)
+        }
         if defaults.object(forKey: "Moshi.showUtilities") != nil {
             self.showUtilities = defaults.bool(forKey: "Moshi.showUtilities")
         }
@@ -63,6 +78,92 @@ final class AppCatalog: ObservableObject {
             self.hotkeyEnabled = defaults.bool(forKey: "Moshi.hotkeyEnabled")
         }
         reload()
+    }
+
+    func hideApp(_ app: LaunchAppItem) {
+        hiddenAppPaths.insert(app.id)
+    }
+
+    func unhideApp(path: String) {
+        hiddenAppPaths.remove(path)
+    }
+
+    func unhideAllApps() {
+        hiddenAppPaths.removeAll()
+    }
+
+    func isAppInDock(_ app: LaunchAppItem) -> Bool {
+        let proc = Process()
+        proc.executableURL = URL(fileURLWithPath: "/usr/bin/defaults")
+        proc.arguments = ["read", "com.apple.dock", "persistent-apps"]
+        let pipe = Pipe()
+        proc.standardOutput = pipe
+        proc.standardError = Pipe()
+        try? proc.run()
+        proc.waitUntilExit()
+        let out = String(data: pipe.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8) ?? ""
+        let target = app.url.absoluteString.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+        let encoded = app.url.path.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? app.url.path
+        return out.contains(target) || out.contains(encoded) || out.contains(app.url.path)
+    }
+
+    func toggleDockPin(for app: LaunchAppItem) {
+        let appPath = app.url.path
+        let appName = app.name
+        DispatchQueue.global(qos: .userInitiated).async {
+            let pyScript = """
+            import subprocess, plistlib, sys, urllib.parse
+            app_path = sys.argv[1]
+            app_label = sys.argv[2]
+            raw = subprocess.check_output(['defaults', 'export', 'com.apple.dock', '-'])
+            dock = plistlib.loads(raw)
+            apps = dock.get('persistent-apps', [])
+            norm_target = app_path.rstrip('/')
+            kept = []
+            removed = False
+            for item in apps:
+                url = item.get('tile-data', {}).get('file-data', {}).get('_CFURLString', '')
+                parsed = urllib.parse.unquote(urllib.parse.urlparse(url).path).rstrip('/')
+                if parsed == norm_target:
+                    removed = True
+                    continue
+                kept.append(item)
+            if not removed:
+                file_url = 'file://' + urllib.parse.quote(norm_target) + '/'
+                kept.append({
+                    'tile-data': {
+                        'file-data': {'_CFURLString': file_url, '_CFURLStringType': 15},
+                        'file-label': app_label,
+                        'file-type': 41
+                    },
+                    'tile-type': 'file-tile'
+                })
+            dock['persistent-apps'] = kept
+            subprocess.run(['defaults', 'import', 'com.apple.dock', '-'], input=plistlib.dumps(dock, fmt=plistlib.FMT_BINARY), check=True)
+            subprocess.run(['killall', 'Dock'], check=False)
+            """
+            let proc = Process()
+            proc.executableURL = URL(fileURLWithPath: "/usr/bin/python3")
+            proc.arguments = ["-c", pyScript, appPath, appName]
+            try? proc.run()
+            proc.waitUntilExit()
+        }
+    }
+
+    func openGetInfo(for app: LaunchAppItem) {
+        let escaped = app.url.path.replacingOccurrences(of: "\"", with: "\\\"")
+        let script = """
+        tell application "Finder"
+            activate
+            open information window of (POSIX file "\(escaped)" as alias)
+        end tell
+        """
+        DispatchQueue.global(qos: .userInitiated).async {
+            let proc = Process()
+            proc.executableURL = URL(fileURLWithPath: "/usr/bin/osascript")
+            proc.arguments = ["-e", script]
+            try? proc.run()
+        }
     }
 
     func icon(for app: LaunchAppItem) -> NSImage {
@@ -169,8 +270,7 @@ final class AppCatalog: ObservableObject {
                 seenCanonical.insert(resolved)
 
                 let engName = item.deletingPathExtension().lastPathComponent
-                let displayName = fm.displayName(atPath: item.path)
-                    .replacingOccurrences(of: ".app", with: "", options: [.anchored, .backwards])
+                let displayName = Self.localizedAppDisplayName(for: item, fallback: engName)
                 let category = classify(url: item, englishName: engName, isUtilDir: isUtilDir)
 
                 result.append(LaunchAppItem(
@@ -186,6 +286,31 @@ final class AppCatalog: ObservableObject {
 
         result.sort { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
         return result
+    }
+
+    /// Resolves the true macOS localized display name (e.g. "Snímek obrazovky" for Screenshot.app on Czech macOS),
+    /// even when the app bundle runs without every .lproj directory.
+    private static func localizedAppDisplayName(for url: URL, fallback: String) -> String {
+        // 1. Spotlight metadata kMDItemDisplayName always reflects the user's macOS system language
+        if let mdItem = MDItemCreateWithURL(kCFAllocatorDefault, url as CFURL),
+           let raw = MDItemCopyAttribute(mdItem, kMDItemDisplayName) as? String {
+            let cleaned = raw.replacingOccurrences(of: ".app", with: "", options: [.anchored, .backwards])
+            if !cleaned.isEmpty { return cleaned }
+        }
+        // 2. Directly inspect the app's preferred language InfoPlist.strings (e.g. cs.lproj)
+        if let pref = Locale.preferredLanguages.first {
+            let langCode = String(pref.prefix(2)).lowercased()
+            let stringsURL = url
+                .appendingPathComponent("Contents/Resources/\(langCode).lproj/InfoPlist.strings")
+            if let dict = NSDictionary(contentsOf: stringsURL) {
+                if let disp = dict["CFBundleDisplayName"] as? String, !disp.isEmpty { return disp }
+                if let name = dict["CFBundleName"] as? String, !name.isEmpty { return name }
+            }
+        }
+        // 3. Fallback to FileManager.displayName
+        let fmName = FileManager.default.displayName(atPath: url.path)
+            .replacingOccurrences(of: ".app", with: "", options: [.anchored, .backwards])
+        return fmName.isEmpty ? fallback : fmName
     }
 
     private static func classify(url: URL, englishName: String, isUtilDir: Bool) -> AppCategory {

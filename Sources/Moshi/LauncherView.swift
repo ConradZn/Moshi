@@ -184,22 +184,32 @@ struct LauncherView: View {
     @State private var loginItemOn: Bool = false
 
     private var isDark: Bool { forceDark ?? (colorScheme == .dark) }
+    private var s: MoshiStrings { catalog.strings }
 
     private var columns: [GridItem] {
         Array(repeating: GridItem(.flexible(), spacing: 10), count: motion.columnCount)
     }
 
+    private var unhiddenApps: [LaunchAppItem] {
+        catalog.apps.filter { !catalog.hiddenAppPaths.contains($0.id) }
+    }
+
+    private var hiddenAppsList: [LaunchAppItem] {
+        catalog.apps.filter { catalog.hiddenAppPaths.contains($0.id) }
+    }
+
     private var visibleApps: [LaunchAppItem] {
-        var list = catalog.apps
-        if !catalog.showUtilities && selectedCategory != .utilities {
-            list = list.filter { !$0.isUtility }
-        }
         let q = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
         if !q.isEmpty {
-            return list.filter {
-                $0.name.localizedCaseInsensitiveContains(q) ||
-                $0.englishName.localizedCaseInsensitiveContains(q)
+            // Always search across ALL non-hidden apps (including Utilities) with diacritics- & case-insensitive matching
+            return unhiddenApps.filter {
+                $0.name.localizedStandardContains(q) ||
+                $0.englishName.localizedStandardContains(q)
             }
+        }
+        var list = unhiddenApps
+        if !catalog.showUtilities && selectedCategory != .utilities {
+            list = list.filter { !$0.isUtility }
         }
         if selectedCategory != .all {
             return list.filter { $0.category == selectedCategory }
@@ -220,10 +230,6 @@ struct LauncherView: View {
             return primaryApps + secondaryApps
         }
         return visibleApps
-    }
-
-    private var isCzech: Bool {
-        Locale.preferredLanguages.first?.lowercased().hasPrefix("cs") == true
     }
 
     var body: some View {
@@ -314,7 +320,7 @@ struct LauncherView: View {
 
             LauncherSearchField(
                 text: $searchText,
-                placeholder: isCzech ? "Aplikace" : "Applications",
+                placeholder: s.applications,
                 isDark: isDark,
                 focusTrigger: motion.focusTrigger,
                 onSubmit: handleSubmit,
@@ -337,30 +343,61 @@ struct LauncherView: View {
                 Button {
                     catalog.isListMode = false
                 } label: {
-                    Label(isCzech ? "Mřížka (ikony)" : "Grid View", systemImage: catalog.isListMode ? "square.grid.3x3" : "checkmark")
+                    Label(s.gridView, systemImage: catalog.isListMode ? "square.grid.3x3" : "checkmark")
                 }
                 Button {
                     catalog.isListMode = true
                 } label: {
-                    Label(isCzech ? "Seznam" : "List View", systemImage: catalog.isListMode ? "checkmark" : "list.bullet")
+                    Label(s.listView, systemImage: catalog.isListMode ? "checkmark" : "list.bullet")
                 }
 
                 Divider()
 
                 Toggle(isOn: $catalog.showUtilities) {
-                    Text(isCzech ? "Zobrazit systémové utility" : "Show System Utilities")
+                    Text(s.showUtilities)
                 }
                 Toggle(isOn: Binding(
                     get: { catalog.hotkeyEnabled },
                     set: { catalog.hotkeyEnabled = $0; onToggleHotkey($0) }
                 )) {
-                    Text(isCzech ? "Klávesová zkratka ⌥ Space" : "Global Hotkey ⌥ Space")
+                    Text(s.globalHotkey)
                 }
                 Toggle(isOn: Binding(
                     get: { loginItemOn },
                     set: { loginItemOn = $0; onToggleLoginItem($0) }
                 )) {
-                    Text(isCzech ? "Spustit po přihlášení" : "Launch at Login")
+                    Text(s.launchAtLogin)
+                }
+
+                Divider()
+
+                Menu(s.language) {
+                    ForEach(MoshiLang.allCases) { lang in
+                        Button {
+                            catalog.language = lang
+                        } label: {
+                            HStack {
+                                Text(lang.displayName)
+                                if catalog.language == lang {
+                                    Image(systemName: "checkmark")
+                                }
+                            }
+                        }
+                    }
+                }
+
+                if !hiddenAppsList.isEmpty {
+                    Menu("\(s.hiddenApps) (\(hiddenAppsList.count))") {
+                        ForEach(hiddenAppsList) { hidden in
+                            Button(hidden.name) {
+                                catalog.unhideApp(path: hidden.id)
+                            }
+                        }
+                        Divider()
+                        Button(s.showAllHidden) {
+                            catalog.unhideAllApps()
+                        }
+                    }
                 }
 
                 Divider()
@@ -368,13 +405,13 @@ struct LauncherView: View {
                 Button {
                     catalog.reload()
                 } label: {
-                    Label(isCzech ? "Obnovit aplikace a ikony" : "Refresh Apps & Icons", systemImage: "arrow.clockwise")
+                    Label(s.refreshApps, systemImage: "arrow.clockwise")
                 }
 
                 Button(role: .destructive) {
                     NSApp.terminate(nil)
                 } label: {
-                    Label(isCzech ? "Ukončit Moshi" : "Quit Moshi", systemImage: "power")
+                    Label(s.quitMoshi, systemImage: "power")
                 }
             } label: {
                 Image(systemName: "ellipsis")
@@ -396,7 +433,7 @@ struct LauncherView: View {
             ForEach(AppCategory.allCases) { cat in
                 let active = (selectedCategory == cat && searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 CategoryPillButton(
-                    title: cat.localizedTitle,
+                    title: cat.localizedTitle(s),
                     active: active,
                     isDark: isDark
                 ) {
@@ -417,7 +454,7 @@ struct LauncherView: View {
                     Image(systemName: "magnifyingglass")
                         .font(.system(size: 30, weight: .light))
                         .foregroundColor(isDark ? Color.white.opacity(0.35) : Color.black.opacity(0.30))
-                    Text(isCzech ? "Žádné odpovídající aplikace" : "No Matching Applications")
+                    Text(s.noMatches)
                         .font(.system(size: 14, weight: .medium))
                         .foregroundColor(isDark ? Color.white.opacity(0.55) : Color.black.opacity(0.48))
                 }
@@ -429,13 +466,20 @@ struct LauncherView: View {
                         AppListRow(
                             app: app,
                             icon: catalog.icon(for: app),
+                            strings: s,
                             isDark: isDark,
-                            isCzech: isCzech,
+                            isInDock: { catalog.isAppInDock(app) },
                             onLaunch: { onLaunch(app) },
+                            onToggleDock: { catalog.toggleDockPin(for: app) },
                             onReveal: {
                                 onDismiss()
                                 NSWorkspace.shared.activateFileViewerSelecting([app.url])
-                            }
+                            },
+                            onGetInfo: {
+                                onDismiss()
+                                catalog.openGetInfo(for: app)
+                            },
+                            onHide: { catalog.hideApp(app) }
                         )
                     }
                 }
@@ -451,20 +495,27 @@ struct LauncherView: View {
                                     icon: catalog.icon(for: app),
                                     iconSize: motion.iconSize,
                                     labelFontSize: motion.labelFontSize,
+                                    strings: s,
                                     isDark: isDark,
-                                    isCzech: isCzech,
+                                    isInDock: { catalog.isAppInDock(app) },
                                     onLaunch: { onLaunch(app) },
+                                    onToggleDock: { catalog.toggleDockPin(for: app) },
                                     onReveal: {
                                         onDismiss()
                                         NSWorkspace.shared.activateFileViewerSelecting([app.url])
-                                    }
+                                    },
+                                    onGetInfo: {
+                                        onDismiss()
+                                        catalog.openGetInfo(for: app)
+                                    },
+                                    onHide: { catalog.hideApp(app) }
                                 )
                             }
                         }
                     }
 
                     if !secondaryApps.isEmpty {
-                        Text(isCzech ? "Ostatní" : "Other")
+                        Text(s.catOther)
                             .font(.system(size: 13.5, weight: .semibold))
                             .foregroundColor(isDark ? Color.white.opacity(0.74) : Color.black.opacity(0.68))
                             .padding(.leading, 8)
@@ -477,13 +528,20 @@ struct LauncherView: View {
                                     icon: catalog.icon(for: app),
                                     iconSize: motion.iconSize,
                                     labelFontSize: motion.labelFontSize,
+                                    strings: s,
                                     isDark: isDark,
-                                    isCzech: isCzech,
+                                    isInDock: { catalog.isAppInDock(app) },
                                     onLaunch: { onLaunch(app) },
+                                    onToggleDock: { catalog.toggleDockPin(for: app) },
                                     onReveal: {
                                         onDismiss()
                                         NSWorkspace.shared.activateFileViewerSelecting([app.url])
-                                    }
+                                    },
+                                    onGetInfo: {
+                                        onDismiss()
+                                        catalog.openGetInfo(for: app)
+                                    },
+                                    onHide: { catalog.hideApp(app) }
                                 )
                             }
                         }
@@ -500,13 +558,20 @@ struct LauncherView: View {
                             icon: catalog.icon(for: app),
                             iconSize: motion.iconSize,
                             labelFontSize: motion.labelFontSize,
+                            strings: s,
                             isDark: isDark,
-                            isCzech: isCzech,
+                            isInDock: { catalog.isAppInDock(app) },
                             onLaunch: { onLaunch(app) },
+                            onToggleDock: { catalog.toggleDockPin(for: app) },
                             onReveal: {
                                 onDismiss()
                                 NSWorkspace.shared.activateFileViewerSelecting([app.url])
-                            }
+                            },
+                            onGetInfo: {
+                                onDismiss()
+                                catalog.openGetInfo(for: app)
+                            },
+                            onHide: { catalog.hideApp(app) }
                         )
                     }
                 }
@@ -539,10 +604,14 @@ private struct AppGridTile: View {
     let icon: NSImage
     let iconSize: CGFloat
     let labelFontSize: CGFloat
+    let strings: MoshiStrings
     let isDark: Bool
-    let isCzech: Bool
+    let isInDock: () -> Bool
     let onLaunch: () -> Void
+    let onToggleDock: () -> Void
     let onReveal: () -> Void
+    let onGetInfo: () -> Void
+    let onHide: () -> Void
 
     var body: some View {
         Button(action: onLaunch) {
@@ -566,8 +635,15 @@ private struct AppGridTile: View {
         }
         .buttonStyle(.plain)
         .contextMenu {
-            Button(isCzech ? "Otevřít" : "Open", action: onLaunch)
-            Button(isCzech ? "Zobrazit ve Finderu" : "Reveal in Finder", action: onReveal)
+            Button(strings.ctxOpen, action: onLaunch)
+            Divider()
+            Button(isInDock() ? strings.ctxRemoveFromDock : strings.ctxAddToDock, action: onToggleDock)
+            Button(strings.ctxRevealInFinder, action: onReveal)
+            Button(strings.ctxGetInfo, action: onGetInfo)
+            Divider()
+            Button(role: .destructive, action: onHide) {
+                Text(strings.ctxHideFromMoshi)
+            }
         }
     }
 }
@@ -575,10 +651,14 @@ private struct AppGridTile: View {
 private struct AppListRow: View {
     let app: LaunchAppItem
     let icon: NSImage
+    let strings: MoshiStrings
     let isDark: Bool
-    let isCzech: Bool
+    let isInDock: () -> Bool
     let onLaunch: () -> Void
+    let onToggleDock: () -> Void
     let onReveal: () -> Void
+    let onGetInfo: () -> Void
+    let onHide: () -> Void
 
     var body: some View {
         Button(action: onLaunch) {
@@ -591,7 +671,7 @@ private struct AppListRow: View {
                     .font(.system(size: 13.5, weight: .medium))
                     .foregroundColor(isDark ? .white : Color.black.opacity(0.88))
                 Spacer()
-                Text(app.category.localizedTitle)
+                Text(app.category.localizedTitle(strings))
                     .font(.system(size: 11.5))
                     .foregroundColor(isDark ? Color.white.opacity(0.46) : Color.black.opacity(0.42))
             }
@@ -601,8 +681,15 @@ private struct AppListRow: View {
         }
         .buttonStyle(.plain)
         .contextMenu {
-            Button(isCzech ? "Otevřít" : "Open", action: onLaunch)
-            Button(isCzech ? "Zobrazit ve Finderu" : "Reveal in Finder", action: onReveal)
+            Button(strings.ctxOpen, action: onLaunch)
+            Divider()
+            Button(isInDock() ? strings.ctxRemoveFromDock : strings.ctxAddToDock, action: onToggleDock)
+            Button(strings.ctxRevealInFinder, action: onReveal)
+            Button(strings.ctxGetInfo, action: onGetInfo)
+            Divider()
+            Button(role: .destructive, action: onHide) {
+                Text(strings.ctxHideFromMoshi)
+            }
         }
     }
 }
