@@ -15,8 +15,10 @@ final class LauncherAppDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
     private var hotKeyRef: EventHotKeyRef?
     private var eventHandlerRef: EventHandlerRef?
     private var clickOutsideMonitor: Any?
-    private var hideWorkItem: DispatchWorkItem?
+    private var localKeyMonitor: Any?
+    private var isShown: Bool = false
     private var lastHideTimestamp: CFAbsoluteTime = 0
+    private var animationToken: UInt64 = 0
 
     static weak var shared: LauncherAppDelegate?
 
@@ -41,13 +43,13 @@ final class LauncherAppDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
 
     /// Triggered whenever the user clicks Moshi's pinned Dock icon (or opens Moshi.app again) while running in background.
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
-        if let p = panel, p.isVisible && motion.isVisible {
+        if isShown {
             hideLauncher()
             return false
         }
         // If clicking the Dock icon just dismissed the panel via click-outside/resignKey on mouseDown,
         // keep it closed instead of immediately reopening on mouseUp.
-        if CFAbsoluteTimeGetCurrent() - lastHideTimestamp < 0.45 {
+        if CFAbsoluteTimeGetCurrent() - lastHideTimestamp < 0.42 {
             return false
         }
         showLauncher()
@@ -64,7 +66,7 @@ final class LauncherAppDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
         let size = NSSize(width: motion.cardWidth + 60, height: motion.cardHeight + 60)
         let p = LauncherPanel(
             contentRect: NSRect(origin: .zero, size: size),
-            styleMask: [.borderless, .nonactivatingPanel, .fullSizeContentView],
+            styleMask: [.borderless, .fullSizeContentView],
             backing: .buffered,
             defer: false
         )
@@ -74,6 +76,7 @@ final class LauncherAppDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
         p.level = .floating
         p.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .transient]
         p.isMovableByWindowBackground = true
+        p.animationBehavior = .none
         p.delegate = self
 
         let rootView = LauncherView(
@@ -109,8 +112,7 @@ final class LauncherAppDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
     }
 
     func toggleLauncher() {
-        guard let p = panel else { return }
-        if p.isVisible && motion.isVisible {
+        if isShown {
             hideLauncher()
         } else {
             showLauncher()
@@ -119,10 +121,11 @@ final class LauncherAppDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
 
     func showLauncher() {
         guard let p = panel else { return }
-        hideWorkItem?.cancel()
-        hideWorkItem = nil
+        animationToken &+= 1
+        let token = animationToken
+        isShown = true
 
-        // Adapt dynamically to the active screen's resolution & DPI
+        // Adapt dynamically to the active screen's resolution & DPI (no-op if unchanged)
         let mouse = NSEvent.mouseLocation
         let screen = NSScreen.screens.first(where: { NSMouseInRect(mouse, $0.frame, false) }) ?? NSScreen.main
         motion.updateMetrics(for: screen)
@@ -134,60 +137,97 @@ final class LauncherAppDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
         }
 
         if let vf = screen?.visibleFrame {
-            let x = vf.midX - winSize.width / 2
-            let y = vf.midY - winSize.height / 2 + 10
-            p.setFrameOrigin(NSPoint(x: round(x), y: round(y)))
+            let x = round(vf.midX - winSize.width / 2)
+            let y = round(vf.midY - winSize.height / 2 + 10)
+            let targetOrigin = NSPoint(x: x, y: y)
+            if p.frame.origin != targetOrigin {
+                p.setFrameOrigin(targetOrigin)
+            }
         }
 
-        motion.isVisible = false
-        motion.focusTrigger += 1
+        p.ignoresMouseEvents = false
+        if !p.isVisible {
+            p.alphaValue = 0.0
+        }
         NSApp.activate(ignoringOtherApps: true)
         p.makeKeyAndOrderFront(nil)
+        motion.focusSearchBar()
 
-        DispatchQueue.main.async { [weak self] in
-            self?.motion.isVisible = true
-        }
+        // Pure GPU-composited window alpha fade: 0 ms SwiftUI re-layout, instant on Intel UHD 620
+        NSAnimationContext.runAnimationGroup({ ctx in
+            ctx.duration = 0.11
+            ctx.timingFunction = CAMediaTimingFunction(name: .easeOut)
+            p.animator().alphaValue = 1.0
+        }, completionHandler: { [weak self] in
+            guard let self = self, self.animationToken == token, self.isShown else { return }
+            p.alphaValue = 1.0
+        })
 
-        installClickOutsideMonitor()
+        installEventMonitors()
     }
 
-    func hideLauncher() {
-        removeClickOutsideMonitor()
-        guard let p = panel, p.isVisible else { return }
-        lastHideTimestamp = CFAbsoluteTimeGetCurrent()
-        hideWorkItem?.cancel()
-        motion.isVisible = false
+    func hideLauncher(immediate: Bool = false) {
+        removeEventMonitors()
+        guard let p = panel else { return }
+        if !isShown && !p.isVisible { return }
 
-        let work = DispatchWorkItem { [weak self] in
-            guard let self = self, !self.motion.isVisible else { return }
+        isShown = false
+        lastHideTimestamp = CFAbsoluteTimeGetCurrent()
+        animationToken &+= 1
+        let token = animationToken
+        p.ignoresMouseEvents = true
+
+        if immediate {
+            p.alphaValue = 0.0
             p.orderOut(nil)
+            return
         }
-        hideWorkItem = work
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.16, execute: work)
+
+        NSAnimationContext.runAnimationGroup({ ctx in
+            ctx.duration = 0.075
+            ctx.timingFunction = CAMediaTimingFunction(name: .easeIn)
+            p.animator().alphaValue = 0.0
+        }, completionHandler: { [weak self] in
+            guard let self = self, self.animationToken == token, !self.isShown else { return }
+            p.orderOut(nil)
+        })
     }
 
     func windowDidResignKey(_ notification: Notification) {
-        hideLauncher()
+        if isShown {
+            hideLauncher()
+        }
     }
 
     private func launch(_ app: LaunchAppItem) {
-        hideLauncher()
+        hideLauncher(immediate: true)
         let config = NSWorkspace.OpenConfiguration()
         config.activates = true
         NSWorkspace.shared.openApplication(at: app.url, configuration: config, completionHandler: nil)
     }
 
-    private func installClickOutsideMonitor() {
-        removeClickOutsideMonitor()
+    private func installEventMonitors() {
+        removeEventMonitors()
         clickOutsideMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
             self?.hideLauncher()
         }
+        localKeyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
+            if event.keyCode == 53 { // Escape
+                self?.hideLauncher()
+                return nil
+            }
+            return event
+        }
     }
 
-    private func removeClickOutsideMonitor() {
+    private func removeEventMonitors() {
         if let mon = clickOutsideMonitor {
             NSEvent.removeMonitor(mon)
             clickOutsideMonitor = nil
+        }
+        if let keyMon = localKeyMonitor {
+            NSEvent.removeMonitor(keyMon)
+            localKeyMonitor = nil
         }
     }
 
@@ -337,7 +377,6 @@ if CommandLine.arguments.count >= 3 && CommandLine.arguments[1] == "--render-scr
     motion.iconSize = 72
     motion.labelFontSize = 12.5
     motion.columnCount = 7
-    motion.isVisible = true
 
     func capture(dark: Bool, listMode: Bool, filename: String) {
         catalog.isListMode = listMode
