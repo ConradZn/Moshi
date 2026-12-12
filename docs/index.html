@@ -3,27 +3,27 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Moshi — Clean, Fast Floating App Launcher for macOS</title>
-  <meta name="description" content="Moshi brings a clean, native macOS 27-style floating Applications launcher to your Mac. Auto Light & Dark Mode, 60 FPS scrolling, zero Dock dot, 100% free & open source." />
-  <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=2" />
-  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=2" />
-  <meta name="theme-color" content="#F7F8FA" />
+  <title>Moshi — The Floating macOS 27-Style Launcher — Fast, Clean, Free</title>
+  <meta name="description" content="The Floating macOS 27-Style Launcher — Fast, Clean, Free" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=3" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=3" />
+  <meta name="theme-color" content="#F6F7F9" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #F7F8FA;
+      --bg: #F6F7F9;
       --surface: #FFFFFF;
-      --footer-bg: #EBECEF;
-      --ink: #111111;
-      --ink-secondary: #5C5F66;
-      --ink-muted: #86868B;
-      --hairline: rgba(17, 17, 17, 0.09);
-      --blue: #0D70FF;
-      --lime: #C8F169;
-      --lime-border: #9EE85B;
-      --coral: #E5481D;
+      --footer-bg: #ECEEF2;
+      --ink: #111318;
+      --ink-secondary: #585D69;
+      --ink-muted: #848A96;
+      --hairline: rgba(17, 19, 24, 0.09);
+      --accent: #2563EB;
+      --accent-soft: rgba(37, 99, 235, 0.11);
+      --prism-ice: rgba(75, 168, 255, 0.28);
+      --prism-amber: rgba(240, 146, 62, 0.24);
       --font-display: "Plus Jakarta Sans", "Albert Sans", -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
       --font-sans: "Albert Sans", -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
       --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -39,14 +39,15 @@
       overflow-x: hidden;
     }
     a { color: inherit; text-decoration: none; }
+    code { font-family: var(--font-mono); font-size: 0.88em; }
 
-    /* Soft LaunchOS-style top pastel ambient mesh */
+    /* ConradZn PrismUI Air Atmospheric Top Mesh (Ice-Blue + Warm Amber matching PrismUI icons) */
     .hero-backdrop {
       position: relative;
       background:
-        radial-gradient(640px 440px at 14% 4%, rgba(186, 220, 255, 0.72), transparent 68%),
-        radial-gradient(620px 440px at 88% 4%, rgba(250, 210, 245, 0.65), transparent 68%),
-        radial-gradient(500px 300px at 50% 0%, rgba(255, 255, 255, 0.75), transparent 70%),
+        radial-gradient(660px 420px at 14% 2%, var(--prism-ice), transparent 66%),
+        radial-gradient(640px 420px at 86% 4%, var(--prism-amber), transparent 66%),
+        radial-gradient(480px 260px at 50% 0%, rgba(255, 255, 255, 0.85), transparent 72%),
         var(--bg);
     }
 
@@ -54,7 +55,7 @@
     .site-header {
       max-width: 1080px;
       margin: 0 auto;
-      padding: 28px 24px 18px;
+      padding: 26px 24px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -74,7 +75,7 @@
       height: 30px;
       border-radius: 8px;
       display: block;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+      box-shadow: 0 3px 10px rgba(17, 19, 24, 0.14);
     }
     .header-actions {
       display: flex;
@@ -87,19 +88,17 @@
       gap: 16px;
       padding: 9px 18px;
       border-radius: 9999px;
-      background: rgba(255, 255, 255, 0.56);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border: 1px solid rgba(255, 255, 255, 0.7);
-      box-shadow: 0 2px 12px rgba(17, 17, 17, 0.04);
-      font-size: 12px;
+      background: rgba(255, 255, 255, 0.64);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.82);
+      box-shadow: 0 2px 14px rgba(17, 19, 24, 0.045);
+      font-size: 12.5px;
       font-weight: 600;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: #3A3D45;
+      color: #3A3F4B;
     }
     .nav-pill a:hover { color: var(--ink); }
-    .nav-dot { width: 3px; height: 3px; border-radius: 50%; background: rgba(17, 17, 17, 0.28); }
+    .nav-dot { width: 3px; height: 3px; border-radius: 50%; background: rgba(17, 19, 24, 0.24); }
     .lang-btn {
       display: inline-flex;
       align-items: center;
@@ -108,55 +107,50 @@
       height: 36px;
       padding: 0 13px;
       border-radius: 9999px;
-      background: rgba(255, 255, 255, 0.56);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border: 1px solid rgba(255, 255, 255, 0.72);
-      box-shadow: 0 2px 12px rgba(17, 17, 17, 0.04);
+      background: rgba(255, 255, 255, 0.64);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.82);
+      box-shadow: 0 2px 14px rgba(17, 19, 24, 0.045);
       cursor: pointer;
       font-family: var(--font-sans);
       font-size: 12.5px;
       font-weight: 600;
-      color: #2C2E33;
+      color: #282C34;
       transition: background 0.15s ease;
     }
-    .lang-btn:hover { background: rgba(255, 255, 255, 0.88); }
+    .lang-btn:hover { background: rgba(255, 255, 255, 0.94); }
 
     /* Hero */
     .hero {
       max-width: 920px;
       margin: 0 auto;
-      padding: 26px 24px 58px;
+      padding: 28px 24px 56px;
     }
     .os-pill-wrap {
       display: flex;
       justify-content: center;
-      margin-bottom: 42px;
+      margin-bottom: 40px;
     }
     .os-pill {
       display: inline-flex;
       align-items: center;
       gap: 9px;
-      padding: 6px 15px 6px 7px;
+      padding: 6px 15px 6px 11px;
       border-radius: 9999px;
-      background: rgba(255, 255, 255, 0.92);
-      border: 1px solid rgba(17, 17, 17, 0.06);
-      box-shadow: 0 6px 22px rgba(17, 17, 17, 0.06);
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid rgba(17, 19, 24, 0.07);
+      box-shadow: 0 6px 22px rgba(17, 19, 24, 0.055);
       font-size: 13px;
       font-weight: 600;
-      color: #222;
+      color: #232730;
     }
-    .os-pill-badge {
-      width: 22px;
-      height: 22px;
+    .status-dot {
+      width: 8px;
+      height: 8px;
       border-radius: 50%;
-      background: linear-gradient(135deg, #25262B 0%, #4BA8FF 62%, #F0923E 100%);
-      display: grid;
-      place-items: center;
-      color: #FFF;
-      font-size: 10px;
-      font-weight: 800;
-      font-family: var(--font-display);
+      background: #10B981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
     }
 
     .hero-content {
@@ -165,12 +159,18 @@
     }
     h1 {
       font-family: var(--font-display);
-      font-size: clamp(44px, 7vw, 76px);
-      font-weight: 700;
-      line-height: 1.05;
-      letter-spacing: -0.04em;
+      font-size: clamp(42px, 6.8vw, 74px);
+      font-weight: 800;
+      line-height: 1.04;
+      letter-spacing: -0.042em;
       color: var(--ink);
-      margin-bottom: 24px;
+      margin-bottom: 22px;
+    }
+    .hero-accent-line {
+      background: linear-gradient(110deg, var(--ink) 0%, var(--accent) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
     }
     .hero-line-with-icon {
       display: inline-flex;
@@ -179,31 +179,31 @@
       flex-wrap: wrap;
     }
     .hero-inline-icon {
-      width: clamp(50px, 6.2vw, 74px);
-      height: clamp(50px, 6.2vw, 74px);
-      border-radius: 18px;
+      width: clamp(48px, 6vw, 70px);
+      height: clamp(48px, 6vw, 70px);
+      border-radius: 17px;
       display: inline-block;
-      transform: rotate(-5deg);
-      box-shadow: 0 12px 30px rgba(17, 17, 17, 0.16);
+      transform: rotate(-4deg);
+      box-shadow: 0 14px 32px rgba(17, 19, 24, 0.18);
       transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
       vertical-align: middle;
     }
-    .hero-inline-icon:hover { transform: rotate(2deg) scale(1.04); }
+    .hero-inline-icon:hover { transform: rotate(2deg) scale(1.05); }
 
     .hero-subtitle {
       font-family: var(--font-display);
-      font-size: clamp(19px, 2.5vw, 24px);
-      font-weight: 500;
+      font-size: clamp(19px, 2.4vw, 23.5px);
+      font-weight: 600;
       letter-spacing: -0.02em;
-      color: #2C2E33;
-      margin-bottom: 18px;
+      color: #2B303A;
+      margin-bottom: 16px;
     }
     .hero-story {
       font-size: 16px;
       line-height: 1.65;
       color: var(--ink-secondary);
-      max-width: 560px;
-      margin-bottom: 30px;
+      max-width: 580px;
+      margin-bottom: 28px;
     }
     .hero-story strong {
       display: block;
@@ -212,7 +212,7 @@
       margin-top: 2px;
     }
 
-    /* LaunchOS-style Dual Pill CTAs */
+    /* ConradZn Sculpted Dual CTAs */
     .cta-row {
       display: flex;
       flex-wrap: wrap;
@@ -220,53 +220,46 @@
       gap: 12px;
       margin-bottom: 18px;
     }
-    .btn-download {
+    .btn-primary {
       display: inline-flex;
       align-items: center;
-      gap: 12px;
-      padding: 9px 10px 9px 22px;
-      border-radius: 9999px;
-      background: #0D0D0F;
+      gap: 10px;
+      padding: 13px 24px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #1E212B 0%, #0E1015 100%);
       color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.14);
       font-family: var(--font-display);
-      font-size: 16px;
+      font-size: 15.5px;
       font-weight: 600;
       letter-spacing: -0.01em;
-      box-shadow: 0 12px 28px rgba(13, 13, 15, 0.24);
-      transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+      box-shadow: 0 12px 28px rgba(14, 16, 21, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
     }
-    .btn-download:hover {
+    .btn-primary:hover {
       transform: translateY(-2px);
-      box-shadow: 0 16px 34px rgba(13, 13, 15, 0.30);
-      background: #1B1B1F;
+      box-shadow: 0 16px 34px rgba(14, 16, 21, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.22);
     }
-    .dl-circle {
-      width: 30px;
-      height: 30px;
-      border-radius: 50%;
-      background: var(--blue);
-      display: grid;
-      place-items: center;
-      color: #FFFFFF;
-    }
-    .btn-lime {
+    .btn-secondary {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 13px 24px;
-      border-radius: 9999px;
-      background: rgba(255, 255, 255, 0.72);
-      border: 1.6px solid var(--lime-border);
-      color: #1A1C1E;
+      padding: 13px 22px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(17, 19, 24, 0.14);
+      color: var(--ink);
       font-family: var(--font-display);
-      font-size: 16px;
+      font-size: 15.5px;
       font-weight: 600;
       letter-spacing: -0.01em;
-      transition: transform 0.18s ease, background 0.18s ease;
+      box-shadow: 0 4px 14px rgba(17, 19, 24, 0.04);
+      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
     }
-    .btn-lime:hover {
+    .btn-secondary:hover {
       transform: translateY(-2px);
-      background: rgba(200, 241, 105, 0.22);
+      border-color: var(--accent);
+      background: #FFFFFF;
     }
 
     .meta-lines {
@@ -276,15 +269,15 @@
       font-size: 12.5px;
       color: var(--ink-muted);
     }
-    .meta-lines strong { color: #3A3D45; font-weight: 600; }
-    .meta-lines a { color: var(--blue); font-weight: 500; }
+    .meta-lines strong { color: #363B46; font-weight: 600; }
+    .meta-lines a { color: var(--accent); font-weight: 600; }
     .meta-lines a:hover { text-decoration: underline; }
     .meta-row { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
 
-    /* App Preview Showcase */
+    /* Preview Frame */
     .preview-section {
-      max-width: 1120px;
-      margin: 8px auto 104px;
+      max-width: 1080px;
+      margin: 6px auto 104px;
       padding: 0 24px;
     }
     .preview-tabs {
@@ -298,7 +291,7 @@
       padding: 8px 18px;
       border-radius: 9999px;
       border: 1px solid var(--hairline);
-      background: rgba(255, 255, 255, 0.8);
+      background: rgba(255, 255, 255, 0.85);
       color: var(--ink-secondary);
       font-family: var(--font-sans);
       font-size: 13.5px;
@@ -306,7 +299,7 @@
       cursor: pointer;
       transition: all 0.16s ease;
     }
-    .preview-tab:hover { color: var(--ink); border-color: rgba(17, 17, 17, 0.22); }
+    .preview-tab:hover { color: var(--ink); border-color: rgba(17, 19, 24, 0.22); }
     .preview-tab.active {
       background: var(--ink);
       color: #FFFFFF;
@@ -315,30 +308,73 @@
     .preview-frame {
       border-radius: 26px;
       overflow: hidden;
-      background: #101218;
-      box-shadow: 0 28px 70px rgba(17, 17, 17, 0.14), 0 4px 18px rgba(17, 17, 17, 0.06);
-      border: 1px solid rgba(17, 17, 17, 0.08);
+      background: #0F1117;
+      box-shadow: 0 28px 70px rgba(17, 19, 24, 0.13), 0 4px 18px rgba(17, 19, 24, 0.06);
+      border: 1px solid rgba(17, 19, 24, 0.08);
+      text-align: center;
     }
     .preview-frame img {
       width: 100%;
+      max-height: 660px;
+      object-fit: contain;
       height: auto;
       display: block;
+      margin: 0 auto;
     }
 
-    /* Features Grid (LaunchOS 4-column unboxed two-tone SVG icon grid) */
+    /* Hardware Matrix (SharpScaler showcase) */
+    .matrix-card {
+      border-radius: 26px;
+      background:
+        radial-gradient(500px 260px at 88% 8%, rgba(8, 145, 178, 0.16), transparent 65%),
+        radial-gradient(420px 240px at 12% 92%, rgba(240, 146, 62, 0.14), transparent 65%),
+        #0D1017;
+      color: #F5F7FC;
+      padding: 28px;
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      box-shadow: 0 28px 70px rgba(17, 19, 24, 0.18);
+    }
+    .matrix-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+    .matrix-pill {
+      padding: 6px 13px;
+      border-radius: 9999px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.34);
+      color: #7DD3FC;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .matrix-table-wrap { overflow-x: auto; border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.09); background: rgba(255, 255, 255, 0.03); }
+    .matrix-table { width: 100%; border-collapse: collapse; font-size: 13.5px; text-align: left; }
+    .matrix-table th, .matrix-table td { padding: 14px 16px; border-bottom: 1px solid rgba(255, 255, 255, 0.07); }
+    .matrix-table th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: #9CA6BA; background: rgba(255, 255, 255, 0.03); }
+    .matrix-table tr:last-child td { border-bottom: none; }
+    .matrix-table code { background: rgba(255, 255, 255, 0.08); padding: 2px 7px; border-radius: 6px; color: #E2E8F8; }
+    .m-ok { color: #34D399; font-weight: 600; }
+    .m-dim { color: #8A93A6; }
+
+    /* Features Grid (4-column unboxed two-tone SVG grid) */
     .features-section {
       max-width: 1020px;
-      margin: 0 auto 116px;
+      margin: 0 auto 112px;
       padding: 0 24px;
     }
     .section-heading {
       text-align: center;
       font-family: var(--font-display);
       font-size: clamp(30px, 4.2vw, 44px);
-      font-weight: 700;
-      letter-spacing: -0.03em;
+      font-weight: 800;
+      letter-spacing: -0.035em;
       color: var(--ink);
-      margin-bottom: 58px;
+      margin-bottom: 56px;
     }
     .features-grid {
       display: grid;
@@ -349,13 +385,9 @@
       display: flex;
       flex-direction: column;
       align-items: flex-start;
-      gap: 14px;
+      gap: 13px;
     }
-    .feat-svg {
-      width: 44px;
-      height: 44px;
-      display: block;
-    }
+    .feat-svg { width: 44px; height: 44px; display: block; }
     .feat-title {
       font-family: var(--font-display);
       font-size: 17px;
@@ -364,19 +396,13 @@
       letter-spacing: -0.015em;
       color: var(--ink);
     }
-    .feat-desc {
-      font-size: 13.5px;
-      line-height: 1.5;
-      color: var(--ink-secondary);
-      margin-top: -6px;
-    }
-    .lime-pill {
+    .accent-pill {
       display: inline-block;
-      padding: 2px 9px;
+      padding: 3px 10px;
       border-radius: 9999px;
-      background: var(--lime);
-      color: #1A2408;
-      font-size: 11px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 11.5px;
       font-weight: 700;
       letter-spacing: 0.01em;
     }
@@ -384,26 +410,22 @@
     /* FAQ Split Editorial Section */
     .faq-section {
       max-width: 1020px;
-      margin: 0 auto 116px;
+      margin: 0 auto 112px;
       padding: 0 24px;
       display: grid;
-      grid-template-columns: 260px minmax(0, 1fr);
+      grid-template-columns: 250px minmax(0, 1fr);
       gap: 40px;
       align-items: start;
     }
     .faq-title {
       font-family: var(--font-display);
       font-size: clamp(32px, 4vw, 44px);
-      font-weight: 700;
-      letter-spacing: -0.03em;
+      font-weight: 800;
+      letter-spacing: -0.035em;
       color: var(--ink);
     }
-    .faq-list {
-      border-top: 1px solid var(--hairline);
-    }
-    .faq-item {
-      border-bottom: 1px solid var(--hairline);
-    }
+    .faq-list { border-top: 1px solid var(--hairline); }
+    .faq-item { border-bottom: 1px solid var(--hairline); }
     .faq-q {
       width: 100%;
       background: none;
@@ -421,12 +443,11 @@
       color: var(--ink);
     }
     .faq-sign {
-      color: var(--coral);
+      color: var(--accent);
       font-size: 22px;
       font-weight: 500;
       line-height: 1;
       flex-shrink: 0;
-      transition: transform 0.2s ease;
     }
     .faq-a {
       display: none;
@@ -439,37 +460,37 @@
     .faq-contact {
       display: inline-block;
       margin-top: 22px;
-      color: var(--coral);
+      color: var(--accent);
       font-weight: 600;
       font-size: 15px;
     }
     .faq-contact:hover { text-decoration: underline; }
 
-    /* Overlapping White Bottom Download Card + Light Gray Footer Band */
+    /* Overlapping White Download Card + Light Footer */
     .bottom-band {
       position: relative;
-      padding-top: 0;
-      background: linear-gradient(to bottom, var(--bg) 0px, var(--bg) 165px, var(--footer-bg) 165px, var(--footer-bg) 100%);
-    }
-    .download-card {
-      max-width: 820px;
-      margin: 0 auto 64px;
-      padding: 54px 32px 46px;
-      border-radius: 28px;
-      background: var(--surface);
-      box-shadow: 0 20px 60px rgba(17, 17, 17, 0.06);
-      text-align: center;
+      background: linear-gradient(to bottom, var(--bg) 0px, var(--bg) 160px, var(--footer-bg) 160px, var(--footer-bg) 100%);
     }
     .download-card-wrap { padding: 0 24px; }
+    .download-card {
+      max-width: 820px;
+      margin: 0 auto 60px;
+      padding: 52px 32px 44px;
+      border-radius: 28px;
+      background: var(--surface);
+      border: 1px solid rgba(17, 19, 24, 0.05);
+      box-shadow: 0 22px 60px rgba(17, 19, 24, 0.065);
+      text-align: center;
+    }
     .download-card h2 {
       font-family: var(--font-display);
       font-size: clamp(24px, 3.4vw, 34px);
-      font-weight: 700;
+      font-weight: 800;
       letter-spacing: -0.03em;
       line-height: 1.2;
       margin-bottom: 26px;
     }
-    .download-card .btn-download { margin-bottom: 20px; }
+    .download-card .btn-primary { margin-bottom: 20px; }
     .cli-pill {
       display: inline-flex;
       align-items: center;
@@ -477,29 +498,28 @@
       max-width: 100%;
       padding: 9px 12px 9px 16px;
       border-radius: 10px;
-      background: #F2F3F6;
-      border: 1px solid rgba(17, 17, 17, 0.06);
+      background: #F2F4F7;
+      border: 1px solid rgba(17, 19, 24, 0.07);
       font-family: var(--font-mono);
       font-size: 12.5px;
-      color: #222;
+      color: #232730;
       margin-bottom: 18px;
       overflow-x: auto;
     }
-    .cli-dollar { color: var(--coral); font-weight: 600; }
-    .cli-flag { color: var(--coral); }
+    .cli-dollar, .cli-hl { color: var(--accent); font-weight: 600; }
     .cli-copy {
       border: none;
       background: transparent;
-      color: var(--blue);
+      color: var(--ink);
       cursor: pointer;
       font-family: var(--font-sans);
       font-size: 12px;
       font-weight: 600;
-      padding: 3px 6px;
+      padding: 4px 8px;
       border-radius: 6px;
       flex-shrink: 0;
     }
-    .cli-copy:hover { background: rgba(13, 112, 255, 0.1); }
+    .cli-copy:hover { background: rgba(17, 19, 24, 0.08); }
     .download-meta {
       font-size: 12.5px;
       color: var(--ink-muted);
@@ -508,20 +528,19 @@
       justify-content: center;
       gap: 14px;
     }
-    .download-meta a { color: var(--blue); font-weight: 500; }
+    .download-meta a { color: var(--accent); font-weight: 600; }
 
-    /* Light Gray Footer */
     .light-footer {
       max-width: 1020px;
       margin: 0 auto;
-      padding: 12px 24px 52px;
+      padding: 10px 24px 52px;
     }
     .footer-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 16px;
-      margin-bottom: 26px;
+      margin-bottom: 24px;
       flex-wrap: wrap;
     }
     .footer-mid {
@@ -529,20 +548,20 @@
       align-items: center;
       justify-content: space-between;
       gap: 16px;
-      padding-bottom: 26px;
-      border-bottom: 1px solid rgba(17, 17, 17, 0.08);
-      margin-bottom: 22px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid rgba(17, 19, 24, 0.08);
+      margin-bottom: 20px;
       flex-wrap: wrap;
     }
     .footer-links {
       display: flex;
       gap: 22px;
       font-size: 14px;
-      font-weight: 500;
-      color: #2C2E33;
+      font-weight: 600;
+      color: #2B303A;
       flex-wrap: wrap;
     }
-    .footer-links a:hover { color: var(--blue); }
+    .footer-links a:hover { color: var(--accent); }
     .footer-bot {
       display: flex;
       align-items: center;
@@ -553,84 +572,129 @@
       flex-wrap: wrap;
     }
 
-    /* Signature Black "More From ConradZn" Studio Bento */
+    /* Signature Pure-Black 4-App "More From ConradZn" Studio Bento */
     .studio-section {
       background: #000000;
       color: #FFFFFF;
-      padding: 64px 24px 80px;
+      padding: 68px 24px 84px;
     }
     .studio-inner {
-      max-width: 1020px;
+      max-width: 1040px;
       margin: 0 auto;
     }
     .studio-heading {
       font-family: var(--font-display);
-      font-size: 20px;
+      font-size: 21px;
       font-weight: 600;
-      letter-spacing: -0.015em;
+      letter-spacing: -0.02em;
       color: #E5E7EB;
       margin-bottom: 26px;
     }
     .studio-bento {
       display: grid;
-      grid-template-columns: 1.55fr 1fr;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
       gap: 18px;
     }
     .studio-card {
       position: relative;
       border-radius: 24px;
-      padding: 30px;
-      min-height: 290px;
+      padding: 28px;
+      min-height: 256px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       overflow: hidden;
-      transition: transform 0.22s ease;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease;
     }
-    .studio-card:hover { transform: translateY(-3px); }
-    .studio-card-dark {
+    .studio-card:hover { transform: translateY(-4px); }
+    /* Asymmetric 2x2 bento layout: Row 1 = 7 + 5 cols, Row 2 = 5 + 7 cols */
+    .studio-card:nth-child(1) { grid-column: span 7; }
+    .studio-card:nth-child(2) { grid-column: span 5; }
+    .studio-card:nth-child(3) { grid-column: span 5; }
+    .studio-card:nth-child(4) { grid-column: span 7; }
+
+    .studio-card-obsidian {
       background:
-        radial-gradient(420px 260px at 82% 88%, rgba(240, 146, 62, 0.24), transparent 65%),
-        radial-gradient(420px 260px at 18% 88%, rgba(75, 168, 255, 0.22), transparent 65%),
-        linear-gradient(145deg, #16181F 0%, #0C0D12 100%);
+        radial-gradient(380px 240px at 86% 88%, rgba(240, 146, 62, 0.24), transparent 65%),
+        radial-gradient(380px 240px at 14% 88%, rgba(75, 168, 255, 0.24), transparent 65%),
+        linear-gradient(150deg, #171922 0%, #0B0D12 100%);
       border: 1px solid rgba(255, 255, 255, 0.11);
       color: #FFFFFF;
     }
-    .studio-card-pastel {
-      background: linear-gradient(155deg, #C7B2FF 0%, #CFE5FF 55%, #E3F2FF 100%);
-      color: #111111;
+    .studio-card-ice {
+      background: linear-gradient(155deg, #D5E8FF 0%, #E7F0FF 52%, #F6ECFF 100%);
+      color: #111318;
+    }
+    .studio-card-amber {
+      background: linear-gradient(155deg, #FCE7D2 0%, #F5EFEA 55%, #E7EEF8 100%);
+      color: #111318;
+    }
+    .studio-card-slate {
+      background:
+        radial-gradient(380px 240px at 84% 16%, rgba(75, 168, 255, 0.22), transparent 65%),
+        radial-gradient(320px 220px at 18% 90%, rgba(240, 146, 62, 0.18), transparent 65%),
+        linear-gradient(150deg, #14171F 0%, #0A0C10 100%);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      color: #FFFFFF;
+    }
+
+    .studio-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .studio-app-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: block;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
     }
     .studio-tag {
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 600;
-      opacity: 0.65;
+      opacity: 0.62;
       letter-spacing: 0.02em;
     }
-    .studio-glyphs {
-      display: flex;
-      gap: 16px;
-      font-size: 24px;
-      opacity: 0.72;
-      margin: 18px 0;
+    .studio-badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.14);
+      color: inherit;
+      margin-bottom: 10px;
+    }
+    .studio-card-ice .studio-badge,
+    .studio-card-amber .studio-badge {
+      background: rgba(17, 19, 24, 0.09);
     }
     .studio-card h3 {
       font-family: var(--font-display);
-      font-size: 26px;
+      font-size: 25px;
       font-weight: 700;
       letter-spacing: -0.025em;
-      margin: 10px 0 6px;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
+    .studio-arrow { font-size: 18px; opacity: 0.55; transition: transform 0.2s ease, opacity 0.2s ease; }
+    .studio-card:hover .studio-arrow { transform: translate(2px, -2px); opacity: 1; }
     .studio-card p {
       font-size: 14px;
-      line-height: 1.5;
-      max-width: 390px;
+      line-height: 1.52;
+      max-width: 420px;
       opacity: 0.78;
     }
 
     @media (max-width: 880px) {
       .features-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .faq-section { grid-template-columns: 1fr; gap: 20px; }
-      .studio-bento { grid-template-columns: 1fr; }
+      .studio-card:nth-child(n) { grid-column: span 12; }
       .nav-pill { display: none; }
     }
     @media (max-width: 520px) {
@@ -643,7 +707,7 @@
   <div class="hero-backdrop">
     <header class="site-header">
       <a class="brand" href="#">
-        <img class="brand-icon" src="./favicon.svg?v=2" alt="Moshi" />
+        <img class="brand-icon" src="./favicon.svg?v=3" alt="Moshi" />
         <span>Moshi</span>
       </a>
       <div class="header-actions">
@@ -661,209 +725,161 @@
     <section class="hero">
       <div class="os-pill-wrap">
         <div class="os-pill">
-          <span class="os-pill-badge">m</span>
-          <span data-i18n="osPill">Built for macOS 13 – 26 · PrismUI</span>
+          <span class="status-dot"></span>
+          <span data-i18n="osPill">macOS 13 – 26 · PrismUI</span>
         </div>
       </div>
 
       <div class="hero-content">
         <h1>
-          <span data-i18n="h1Line1">Your Apps,</span><br />
+          <span data-i18n="h1_1">Your Apps,</span><br />
           <span class="hero-line-with-icon">
-            <span data-i18n="h1Line2">Right Where</span>
-            <img class="hero-inline-icon" src="./favicon.svg?v=2" alt="Moshi icon" />
+            <span class="hero-accent-line" data-i18n="h1_2">Right Where</span>
+            <img class="hero-inline-icon" src="./favicon.svg?v=3" alt="Moshi icon" />
           </span><br />
-          <span data-i18n="h1Line3">They Belong</span>
+          <span data-i18n="h1_3">They Belong</span>
         </h1>
 
         <p class="hero-subtitle" data-i18n="heroSub">The Floating macOS 27-Style Launcher — Fast, Clean, Free</p>
 
         <p class="hero-story">
-          <span data-i18n="storyLine1">Full-screen grids felt heavy. Spotlight felt cold.</span>
-          <strong data-i18n="storyLine2">So I built Moshi — one tap, zero clutter, pure speed.</strong>
+          <span data-i18n="story1">Full-screen grids felt heavy. Spotlight felt cold.</span>
+          <strong data-i18n="story2">So I built Moshi — one tap, zero clutter, pure speed.</strong>
         </p>
 
         <div class="cta-row">
-          <a class="btn-download" href="https://github.com/ConradZn/Moshi/releases/download/v1.0.0/Moshi-v1.0.dmg">
-            <span data-i18n="ctaDownload">Download</span>
-            <span class="dl-circle" aria-hidden="true">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
-            </span>
+          <a class="btn-primary" href="https://github.com/ConradZn/Moshi/releases/download/v1.0.0/Moshi-v1.0.dmg">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></svg>
+            <span data-i18n="ctaDownload">Download Moshi</span>
           </a>
-          <a class="btn-lime" href="https://github.com/ConradZn/Moshi" target="_blank" rel="noopener" data-i18n="ctaGithub">View on GitHub</a>
+          <a class="btn-secondary" href="https://github.com/ConradZn/Moshi" target="_blank" rel="noopener">
+            <span data-i18n="ctaGithub">View on GitHub</span>
+            <span aria-hidden="true">↗</span>
+          </a>
         </div>
 
         <div class="meta-lines">
           <div class="meta-row">
             <span data-i18n="metaReq">Requires macOS 13+</span>
             <span><span data-i18n="metaVer">Version</span> <strong>1.0.0</strong></span>
-            <a href="https://github.com/ConradZn/Moshi/releases/download/v1.0.0/Moshi-v1.0.zip" data-i18n="metaZip">Download .zip</a>
-            <a href="https://github.com/ConradZn/Moshi/releases" target="_blank" rel="noopener" data-i18n="metaRel">All releases</a>
+            <a href="https://github.com/ConradZn/Moshi/releases/download/v1.0.0/Moshi-v1.0.zip" data-i18n="metaAlt">Download .zip</a>
+            <a href="https://github.com/ConradZn/Moshi/releases" target="_blank" rel="noopener" data-i18n="metaRel">Releases</a>
           </div>
           <div class="meta-row">
-            <span data-i18n="metaFree">100% Free &amp; Open Source (MIT)</span>
-            <span data-i18n="metaNative"><strong>Pure SwiftUI</strong> · ~1 MB standalone binary</span>
+            <span data-i18n="metaExtra">100% Free &amp; Open Source (MIT) · Pure SwiftUI · ~1 MB</span>
           </div>
         </div>
       </div>
     </section>
   </div>
 
-  <!-- Interactive App Preview Showcase -->
   <section class="preview-section" id="preview">
     <div class="preview-tabs">
-      <button class="preview-tab active" data-shot="dark" data-i18n="tabDark">Dark Mode</button>
-      <button class="preview-tab" data-shot="light" data-i18n="tabLight">Light Mode</button>
-      <button class="preview-tab" data-shot="list" data-i18n="tabList">List View</button>
+      <button class="preview-tab active" data-shot="dark" data-i18n="tab_dark">Dark Mode</button>
+      <button class="preview-tab" data-shot="light" data-i18n="tab_light">Light Mode</button>
+      <button class="preview-tab" data-shot="list" data-i18n="tab_list">List View</button>
     </div>
     <div class="preview-frame">
-      <img id="shotImg" src="./screenshots/dark.png?v=2" alt="Moshi macOS floating launcher preview" />
+      <img id="shotImg" src="./screenshots/dark.png?v=3" alt="Moshi macOS preview" />
     </div>
   </section>
 
-  <!-- Unboxed 4-Column Two-Tone Line-Icon Features Grid -->
   <section class="features-section" id="features">
     <h2 class="section-heading" data-i18n="featHeading">Moshi Features</h2>
-
     <div class="features-grid">
       <div class="feat-item">
-        <svg class="feat-svg" viewBox="0 0 44 44" fill="none">
-          <rect x="6" y="9" width="32" height="26" rx="7" stroke="#111" stroke-width="2.2"/>
-          <rect x="12" y="15" width="7" height="7" rx="2" stroke="#0D70FF" stroke-width="2"/>
-          <rect x="25" y="15" width="7" height="7" rx="2" stroke="#111" stroke-width="2"/>
-          <rect x="12" y="25" width="7" height="4" rx="1.5" stroke="#111" stroke-width="2"/>
-          <rect x="25" y="25" width="7" height="4" rx="1.5" stroke="#0D70FF" stroke-width="2"/>
-        </svg>
-        <div class="feat-title" data-i18n="f1Title">macOS 27 Window<br/>Launcher Style</div>
-        <span class="lime-pill" data-i18n="tagFree">Free</span>
+        <svg class="feat-svg" viewBox="0 0 44 44" fill="none"><rect x="6" y="9" width="32" height="26" rx="7" stroke="#111" stroke-width="2.1"/><rect x="12" y="15" width="7" height="7" rx="2" stroke="var(--accent)" stroke-width="2"/><rect x="25" y="15" width="7" height="7" rx="2" stroke="#111" stroke-width="2"/><rect x="12" y="25" width="7" height="4" rx="1.5" stroke="#111" stroke-width="2"/><rect x="25" y="25" width="7" height="4" rx="1.5" stroke="var(--accent)" stroke-width="2"/></svg>
+        <div class="feat-title" data-i18n="f_1">macOS 27 Window<br/>Launcher Style</div>
+        <span class="accent-pill" data-i18n="ftag_1">Free</span>
       </div>
-
       <div class="feat-item">
-        <svg class="feat-svg" viewBox="0 0 44 44" fill="none">
-          <circle cx="22" cy="22" r="14" stroke="#111" stroke-width="2.2"/>
-          <path d="M22 8a14 14 0 0 1 0 28V8Z" fill="#0D70FF" fill-opacity="0.16" stroke="#0D70FF" stroke-width="2"/>
-        </svg>
-        <div class="feat-title" data-i18n="f2Title">Auto Light &amp; Dark<br/>Glass Vibrancy</div>
+        <svg class="feat-svg" viewBox="0 0 44 44" fill="none"><circle cx="22" cy="22" r="14" stroke="#111" stroke-width="2.1"/><path d="M22 8a14 14 0 0 1 0 28V8Z" fill="var(--accent)" fill-opacity="0.16" stroke="var(--accent)" stroke-width="2"/></svg>
+        <div class="feat-title" data-i18n="f_2">Auto Light &amp; Dark<br/>Glass Vibrancy</div>
       </div>
-
       <div class="feat-item">
-        <svg class="feat-svg" viewBox="0 0 44 44" fill="none">
-          <path d="M9 28c6.5 4.2 15.5 4.2 21.5-1.5 3.6-3.4 5-8.5 3.2-13.5-2.6 4.4-7.2 7.2-12.5 7.4 3.5-3.2 5.4-7.6 5.2-11.4-4 3.6-9.2 6.8-15.4 7.6 3.2 2.4 6.6 4.2 10.5 5.4-4.2 1.8-8.6 3.5-12.5 6Z" stroke="#111" stroke-width="2.1" stroke-linejoin="round"/>
-          <circle cx="32" cy="31" r="5" stroke="#0D70FF" stroke-width="2.2"/>
-        </svg>
-        <div class="feat-title" data-i18n="f3Title">Built Natively in<br/>Pure SwiftUI</div>
-        <span class="lime-pill">~1 MB</span>
+        <svg class="feat-svg" viewBox="0 0 44 44" fill="none"><path d="M9 28c6.5 4.2 15.5 4.2 21.5-1.5 3.6-3.4 5-8.5 3.2-13.5-2.6 4.4-7.2 7.2-12.5 7.4 3.5-3.2 5.4-7.6 5.2-11.4-4 3.6-9.2 6.8-15.4 7.6 3.2 2.4 6.6 4.2 10.5 5.4-4.2 1.8-8.6 3.5-12.5 6Z" stroke="#111" stroke-width="2.1" stroke-linejoin="round"/><circle cx="32" cy="31" r="5" stroke="var(--accent)" stroke-width="2.1"/></svg>
+        <div class="feat-title" data-i18n="f_3">Built Natively in<br/>Pure SwiftUI</div>
+        <span class="accent-pill" data-i18n="ftag_3">~1 MB</span>
       </div>
-
       <div class="feat-item">
-        <svg class="feat-svg" viewBox="0 0 44 44" fill="none">
-          <rect x="6" y="10" width="32" height="24" rx="7" stroke="#111" stroke-width="2.2"/>
-          <text x="12.5" y="26.5" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="800" fill="#0D70FF">60</text>
-          <path d="M31 18v8m0 0-3-3m3 3 3-3" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-        <div class="feat-title" data-i18n="f4Title">Silky 60 FPS<br/>Pre-Rendered Grid</div>
+        <svg class="feat-svg" viewBox="0 0 44 44" fill="none"><rect x="6" y="10" width="32" height="24" rx="7" stroke="#111" stroke-width="2.1"/><text x="12.5" y="26.5" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="800" fill="var(--accent)">60</text><path d="M31 18v8m0 0-3-3m3 3 3-3" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div class="feat-title" data-i18n="f_4">Silky 60 FPS<br/>Pre-Rendered Grid</div>
       </div>
-
       <div class="feat-item">
-        <svg class="feat-svg" viewBox="0 0 44 44" fill="none">
-          <rect x="7" y="27" width="30" height="8" rx="4" stroke="#111" stroke-width="2.2"/>
-          <rect x="13" y="13" width="18" height="10" rx="3" stroke="#0D70FF" stroke-width="2.2"/>
-          <path d="M22 23v4" stroke="#0D70FF" stroke-width="2" stroke-linecap="round"/>
-        </svg>
-        <div class="feat-title" data-i18n="f5Title">No Menu Bar Icon,<br/>No Dock Dot</div>
-        <span class="lime-pill">LSUIElement</span>
+        <svg class="feat-svg" viewBox="0 0 44 44" fill="none"><rect x="7" y="27" width="30" height="8" rx="4" stroke="#111" stroke-width="2.1"/><rect x="13" y="12" width="18" height="10" rx="3" stroke="var(--accent)" stroke-width="2.1"/><path d="M22 22v5" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/></svg>
+        <div class="feat-title" data-i18n="f_5">No Menu Bar Icon,<br/>No Dock Dot</div>
+        <span class="accent-pill" data-i18n="ftag_5">LSUIElement</span>
       </div>
-
       <div class="feat-item">
-        <svg class="feat-svg" viewBox="0 0 44 44" fill="none">
-          <rect x="9" y="9" width="26" height="26" rx="7" stroke="#111" stroke-width="2.2"/>
-          <path d="M16 18h5l4 8h4M24 18h5" stroke="#0D70FF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-        <div class="feat-title" data-i18n="f6Title">Global ⌥ Space<br/>Instant Hotkey</div>
+        <svg class="feat-svg" viewBox="0 0 44 44" fill="none"><rect x="9" y="9" width="26" height="26" rx="7" stroke="#111" stroke-width="2.1"/><path d="M16 18h5l4 8h4M24 18h5" stroke="var(--accent)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div class="feat-title" data-i18n="f_6">Global ⌥ Space<br/>Instant Hotkey</div>
       </div>
-
       <div class="feat-item">
-        <svg class="feat-svg" viewBox="0 0 44 44" fill="none">
-          <rect x="8" y="8" width="28" height="28" rx="6" stroke="#111" stroke-width="2.2"/>
-          <path d="M15 29 29 15M22 15h7v7M22 29h-7v-7" stroke="#0D70FF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-        <div class="feat-title" data-i18n="f7Title">DPI-Aware Icons<br/>(LoDPI &amp; HiDPI)</div>
+        <svg class="feat-svg" viewBox="0 0 44 44" fill="none"><rect x="8" y="8" width="28" height="28" rx="6" stroke="#111" stroke-width="2.1"/><path d="M15 29 29 15M22 15h7v7M22 29h-7v-7" stroke="var(--accent)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div class="feat-title" data-i18n="f_7">DPI-Aware Icons<br/>(LoDPI &amp; HiDPI)</div>
       </div>
-
       <div class="feat-item">
-        <svg class="feat-svg" viewBox="0 0 44 44" fill="none">
-          <circle cx="19" cy="19" r="9" stroke="#111" stroke-width="2.2"/>
-          <path d="m26 26 8 8" stroke="#0D70FF" stroke-width="2.6" stroke-linecap="round"/>
-          <path d="M15 19h8" stroke="#0D70FF" stroke-width="2" stroke-linecap="round"/>
-        </svg>
-        <div class="feat-title" data-i18n="f8Title">Instant Search,<br/>Categories &amp; List</div>
+        <svg class="feat-svg" viewBox="0 0 44 44" fill="none"><circle cx="19" cy="19" r="9" stroke="#111" stroke-width="2.1"/><path d="m26 26 8 8" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round"/><path d="M15 19h8" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/></svg>
+        <div class="feat-title" data-i18n="f_8">Instant Search,<br/>Categories &amp; List</div>
       </div>
     </div>
   </section>
 
-  <!-- Split Editorial FAQ -->
   <section class="faq-section" id="faq">
     <h2 class="faq-title">FAQs</h2>
     <div>
       <div class="faq-list">
         <div class="faq-item open">
           <button class="faq-q" type="button">
-            <span data-i18n="q1">How does clicking Moshi in the Dock work?</span>
+            <span data-i18n="q_1">How does clicking Moshi in the Dock work?</span>
             <span class="faq-sign">−</span>
           </button>
-          <div class="faq-a" data-i18n="a1">Just like Apple's native Launchpad: pin Moshi.app to your Dock. Click once to open the floating window, click a second time (or click outside / press Esc) to close it smoothly. There is no running dot under the Dock icon and nothing cluttering your menu bar.</div>
+          <div class="faq-a" data-i18n="a_1">Just like Apple&#x27;s native Launchpad: pin Moshi.app to your Dock. Click once to open the floating window, click a second time (or click outside / press Esc) to close it smoothly. No Dock dot and no menu bar clutter.</div>
         </div>
-
         <div class="faq-item">
           <button class="faq-q" type="button">
-            <span data-i18n="q2">Does Moshi require Accessibility permissions or disabling SIP?</span>
+            <span data-i18n="q_2">Does Moshi need Accessibility permissions or SIP disabled?</span>
             <span class="faq-sign">+</span>
           </button>
-          <div class="faq-a" data-i18n="a2">No. Moshi works 100% with System Integrity Protection (SIP) enabled and uses native Carbon hotkeys for Option + Space — so you never have to grant Accessibility or Screen Recording permissions.</div>
+          <div class="faq-a" data-i18n="a_2">No. Moshi works 100% with SIP enabled and uses native Carbon hotkeys for Option + Space — zero Accessibility or Screen Recording prompts.</div>
         </div>
-
         <div class="faq-item">
           <button class="faq-q" type="button">
-            <span data-i18n="q3">Why is scrolling so smooth even on older Intel Macs?</span>
+            <span data-i18n="q_3">Why is scrolling so smooth even on Intel iGPUs?</span>
             <span class="faq-sign">+</span>
           </button>
-          <div class="faq-a" data-i18n="a3">Moshi pre-flattens multi-resolution .icns assets into fast bitmaps on a background thread and separates the static window shadow layer from the scroll view so CoreAnimation never re-blurs shadows while scrolling.</div>
+          <div class="faq-a" data-i18n="a_3">Moshi pre-flattens multi-resolution .icns assets into fast bitmaps on a background thread and separates the static window shadow from the scroll view so shadows are never re-blurred while scrolling.</div>
         </div>
-
         <div class="faq-item">
           <button class="faq-q" type="button">
-            <span data-i18n="q4">Is Moshi really completely free?</span>
+            <span data-i18n="q_4">Is Moshi completely free?</span>
             <span class="faq-sign">+</span>
           </button>
-          <div class="faq-a" data-i18n="a4">Yes — 100% free, open-source under the MIT License, with zero paywalls, zero accounts, and zero telemetry. You can download the ready-to-run .dmg or compile it yourself in seconds.</div>
+          <div class="faq-a" data-i18n="a_4">Yes — 100% free and open source under the MIT License, with zero paywalls, zero accounts, and zero telemetry.</div>
         </div>
       </div>
-
       <a class="faq-contact" href="https://github.com/ConradZn/Moshi/issues" target="_blank" rel="noopener" data-i18n="faqLink">Open an issue on GitHub →</a>
     </div>
   </section>
 
-  <!-- Overlapping White Bottom Download Card + Light Gray Footer -->
   <div class="bottom-band">
     <div class="download-card-wrap">
       <div class="download-card">
         <h2 data-i18n="dlHeading">Moshi — Clean, Fast App Launcher<br/>for macOS</h2>
-        <a class="btn-download" href="https://github.com/ConradZn/Moshi/releases/download/v1.0.0/Moshi-v1.0.dmg">
-          <span data-i18n="ctaDownload">Download</span>
-          <span class="dl-circle" aria-hidden="true">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
-          </span>
+        <a class="btn-primary" href="https://github.com/ConradZn/Moshi/releases/download/v1.0.0/Moshi-v1.0.dmg">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></svg>
+          <span data-i18n="ctaDownload">Download Moshi</span>
         </a>
         <br />
         <div class="cli-pill">
           <span class="cli-dollar">$</span>
-          <span>git clone https://github.com/ConradZn/Moshi &amp;&amp; cd Moshi &amp;&amp; <span class="cli-flag">./build_app.sh</span></span>
+          <span>git clone https://github.com/ConradZn/Moshi &amp;&amp; cd Moshi &amp;&amp; <span class="cli-hl">./build_app.sh</span></span>
           <button class="cli-copy" id="copyCli" type="button" data-i18n="copyBtn">Copy</button>
         </div>
         <div class="download-meta">
           <span data-i18n="metaReq">Requires macOS 13+</span>
-          <span>v1.0.0 · MIT License</span>
-          <a href="https://github.com/ConradZn/Moshi/releases/download/v1.0.0/Moshi-v1.0.zip" data-i18n="metaZip">Download .zip</a>
+          <span>v1.0.0 · Open Source</span>
+          <a href="https://github.com/ConradZn/Moshi/releases/download/v1.0.0/Moshi-v1.0.zip" data-i18n="metaAlt">Download .zip</a>
           <a href="https://github.com/ConradZn/Moshi" target="_blank" rel="noopener">GitHub</a>
         </div>
       </div>
@@ -872,7 +888,7 @@
     <footer class="light-footer">
       <div class="footer-top">
         <a class="brand" href="#">
-          <img class="brand-icon" src="./favicon.svg?v=2" alt="Moshi" />
+          <img class="brand-icon" src="./favicon.svg?v=3" alt="Moshi" />
           <span>Moshi</span>
         </a>
         <a href="https://github.com/ConradZn/Moshi" target="_blank" rel="noopener" style="font-size:13.5px;font-weight:600;color:#222;">GitHub ↗</a>
@@ -888,32 +904,59 @@
         </div>
       </div>
       <div class="footer-bot">
-        <span>© 2026 <strong>ConradZn</strong>. MIT License.</span>
-        <span data-i18n="footerNote">Crafted natively in SwiftUI &amp; AppKit for macOS.</span>
+        <span>© 2026 <strong>ConradZn</strong>. Open Source.</span>
+        <span data-i18n="footerNote">Crafted natively for macOS by ConradZn.</span>
       </div>
     </footer>
   </div>
 
-  <!-- Signature Pure Black Studio Bento Showcase -->
+  <!-- Pure-Black 4-App Studio Bento Showcase -->
   <section class="studio-section">
     <div class="studio-inner">
       <h3 class="studio-heading" data-i18n="studioHeading">More From ConradZn</h3>
       <div class="studio-bento">
-        <a class="studio-card studio-card-dark" href="https://conradzn.github.io/Glyph/" target="_blank" rel="noopener">
-          <span class="studio-tag">macOS · SwiftUI · PrismUI</span>
-          <div>
-            <span class="lime-pill" data-i18n="studioFree">Open Source</span>
-            <h3>Glyph</h3>
-            <p data-i18n="glyphDesc">Modern macOS icon customizer with Auto Squircle Builder, SIP-safe Apple Dock Launchers, and 1-click bulk SSV icon pack swaps.</p>
+        <a class="studio-card studio-card-obsidian" href="https://conradzn.github.io/Glyph/" target="_blank" rel="noopener">
+          <div class="studio-card-top">
+            <img class="studio-app-icon" src="https://conradzn.github.io/Glyph/favicon.svg?v=3d5" alt="Glyph" />
+            <span class="studio-tag">macOS · SwiftUI · Icons</span>
+          </div>
+          <div class="studio-card-body">
+            <span class="studio-badge" data-i18n="studioOpen">Open Source</span>
+            <h3>Glyph <span class="studio-arrow">↗</span></h3>
+            <p data-i18n="studio_Glyph">Native macOS icon customizer — works with SIP On (apps, folders, Dock Launchers) and 1-click Bulk SSV Icon Packs.</p>
           </div>
         </a>
-        <a class="studio-card studio-card-pastel" href="https://conradzn.github.io/Aera/" target="_blank" rel="noopener">
-          <span class="studio-tag">macOS · OpenCore · Utility</span>
-          <div class="studio-glyphs" aria-hidden="true">⌘ &nbsp; ⌥ &nbsp; ✦ &nbsp; ◎</div>
-          <div>
-            <span class="lime-pill" data-i18n="studioFree">Open Source</span>
-            <h3>Aera</h3>
-            <p data-i18n="aeraDesc">Zero-delay double-tap-to-drag for macOS &amp; OpenCore — effortless precision touchpad feel.</p>
+        <a class="studio-card studio-card-ice" href="https://conradzn.github.io/Aera/" target="_blank" rel="noopener">
+          <div class="studio-card-top">
+            <img class="studio-app-icon" src="https://conradzn.github.io/Aera/favicon.svg?v=3d5" alt="Aera" />
+            <span class="studio-tag">macOS · OpenCore · Touchpad</span>
+          </div>
+          <div class="studio-card-body">
+            <span class="studio-badge" data-i18n="studioOpen">Open Source</span>
+            <h3>Aera <span class="studio-arrow">↗</span></h3>
+            <p data-i18n="studio_Aera">Zero-delay double-tap-to-drag for macOS &amp; OpenCore — instant 0 ms finger lift release like Windows Precision Touchpad.</p>
+          </div>
+        </a>
+        <a class="studio-card studio-card-amber" href="https://conradzn.github.io/LenSMC/" target="_blank" rel="noopener">
+          <div class="studio-card-top">
+            <img class="studio-app-icon" src="https://conradzn.github.io/LenSMC/favicon.svg?v=3d5" alt="LenSMC" />
+            <span class="studio-tag">macOS · Kext + SwiftUI · Lenovo</span>
+          </div>
+          <div class="studio-card-body">
+            <span class="studio-badge" data-i18n="studioOpen">Open Source</span>
+            <h3>LenSMC <span class="studio-arrow">↗</span></h3>
+            <p data-i18n="studio_LenSMC">Updated Lenovo SMC kernel driver &amp; native companion app with 65+ model detection, DYTC profiles, and localized HUDs.</p>
+          </div>
+        </a>
+        <a class="studio-card studio-card-slate" href="https://conradzn.github.io/SharpScaler/" target="_blank" rel="noopener">
+          <div class="studio-card-top">
+            <img class="studio-app-icon" src="https://conradzn.github.io/SharpScaler/apple-touch-icon.png?v=3d6" alt="SharpScaler" />
+            <span class="studio-tag">macOS · Lilu Kext · Intel iGPU</span>
+          </div>
+          <div class="studio-card-body">
+            <span class="studio-badge" data-i18n="studioOpen">Open Source</span>
+            <h3>SharpScaler <span class="studio-arrow">↗</span></h3>
+            <p data-i18n="studio_SharpScaler">Lilu plugin &amp; native control app for Intel Pipe Scaler / Panel Fitter (SKL/KBL/CFL/ICL) with native HiDPI scaling.</p>
           </div>
         </a>
       </div>
@@ -921,88 +964,11 @@
   </section>
 
   <script>
-    const shots = {
-      dark: "./screenshots/dark.png?v=2",
-      light: "./screenshots/light.png?v=2",
-      list: "./screenshots/list.png?v=2"
-    };
+    const shots = {"dark": "./screenshots/dark.png?v=3", "light": "./screenshots/light.png?v=3", "list": "./screenshots/list.png?v=3"};
+    const i18n = {"en": {"navPreview": "Preview", "navFeatures": "Features", "osPill": "macOS 13 – 26 · PrismUI", "h1_1": "Your Apps,", "h1_2": "Right Where", "h1_3": "They Belong", "heroSub": "The Floating macOS 27-Style Launcher — Fast, Clean, Free", "story1": "Full-screen grids felt heavy. Spotlight felt cold.", "story2": "So I built Moshi — one tap, zero clutter, pure speed.", "ctaDownload": "Download Moshi", "ctaGithub": "View on GitHub", "metaReq": "Requires macOS 13+", "metaVer": "Version", "metaAlt": "Download .zip", "metaRel": "Releases", "metaExtra": "100% Free & Open Source (MIT) · Pure SwiftUI · ~1 MB", "featHeading": "Moshi Features", "faqLink": "Open an issue on GitHub →", "dlHeading": "Moshi — Clean, Fast App Launcher<br/>for macOS", "copyBtn": "Copy", "copiedBtn": "Copied!", "footerNote": "Crafted natively for macOS by ConradZn.", "studioHeading": "More From ConradZn", "studioOpen": "Open Source", "matrixSub": "Live Intel Pipe Scaler register control (PS_CTRL_1_A · PS_WIN_POS · PS_WIN_SZ)", "mCol1": "Intel iGPU Generation", "mCol3": "PS_CTRL Filters", "mCol4": "1:1 & Integer k×", "mCol5": "HW Nearest (PS_COEF)", "tab_dark": "Dark Mode", "tab_light": "Light Mode", "tab_list": "List View", "f_1": "macOS 27 Window<br/>Launcher Style", "ftag_1": "Free", "f_2": "Auto Light &amp; Dark<br/>Glass Vibrancy", "f_3": "Built Natively in<br/>Pure SwiftUI", "ftag_3": "~1 MB", "f_4": "Silky 60 FPS<br/>Pre-Rendered Grid", "f_5": "No Menu Bar Icon,<br/>No Dock Dot", "ftag_5": "LSUIElement", "f_6": "Global ⌥ Space<br/>Instant Hotkey", "f_7": "DPI-Aware Icons<br/>(LoDPI &amp; HiDPI)", "f_8": "Instant Search,<br/>Categories &amp; List", "q_1": "How does clicking Moshi in the Dock work?", "a_1": "Just like Apple's native Launchpad: pin Moshi.app to your Dock. Click once to open the floating window, click a second time (or click outside / press Esc) to close it smoothly. No Dock dot and no menu bar clutter.", "q_2": "Does Moshi need Accessibility permissions or SIP disabled?", "a_2": "No. Moshi works 100% with SIP enabled and uses native Carbon hotkeys for Option + Space — zero Accessibility or Screen Recording prompts.", "q_3": "Why is scrolling so smooth even on Intel iGPUs?", "a_3": "Moshi pre-flattens multi-resolution .icns assets into fast bitmaps on a background thread and separates the static window shadow from the scroll view so shadows are never re-blurred while scrolling.", "q_4": "Is Moshi completely free?", "a_4": "Yes — 100% free and open source under the MIT License, with zero paywalls, zero accounts, and zero telemetry.", "studio_Glyph": "Native macOS icon customizer — works with SIP On (apps, folders, Dock Launchers) and 1-click Bulk SSV Icon Packs.", "studio_Aera": "Zero-delay double-tap-to-drag for macOS & OpenCore — instant 0 ms finger lift release like Windows Precision Touchpad.", "studio_LenSMC": "Updated Lenovo SMC kernel driver & native companion app with 65+ model detection, DYTC profiles, and localized HUDs.", "studio_SharpScaler": "Lilu plugin & native control app for Intel Pipe Scaler / Panel Fitter (SKL/KBL/CFL/ICL) with native HiDPI scaling."}, "cs": {"navPreview": "Ukázka", "navFeatures": "Funkce", "osPill": "macOS 13 – 26 · PrismUI", "h1_1": "Tvoje appky,", "h1_2": "přesně tam", "h1_3": "kde mají být", "heroSub": "Plovoucí launcher ve stylu macOS 27 — rychlý, čistý, zdarma", "story1": "Celoobrazovkový Launchpad brzdil. Spotlight byl moc strohý.", "story2": "Tak vznikl Moshi — jeden klik, nula balastu, čistá rychlost.", "ctaDownload": "Stáhnout Moshi", "ctaGithub": "Zdroj na GitHubu", "metaReq": "Vyžaduje macOS 13+", "metaVer": "Verze", "metaAlt": "Stáhnout .zip", "metaRel": "Všechny verze", "metaExtra": "100% zdarma & Open Source (MIT) · Čisté SwiftUI · ~1 MB", "featHeading": "Co Moshi umí", "faqLink": "Napsat návrh nebo chybu na GitHub →", "dlHeading": "Moshi — Rychlý a čistý launcher<br/>pro macOS", "copyBtn": "Kopírovat", "copiedBtn": "Zkopírováno!", "footerNote": "Vytvořeno nativně pro macOS od ConradZn.", "studioHeading": "Další aplikace od ConradZn", "studioOpen": "Open Source", "matrixSub": "Živé ovládání registrů Intel Pipe Scaleru (PS_CTRL_1_A · PS_WIN_POS · PS_WIN_SZ)", "mCol1": "Generace Intel iGPU", "mCol3": "PS_CTRL filtry", "mCol4": "1:1 & Integer k×", "mCol5": "HW Nearest (PS_COEF)", "tab_dark": "Dark Mode", "tab_light": "Light Mode", "tab_list": "Seznam", "f_1": "Plovoucí okno ve stylu<br/>macOS 27", "ftag_1": "Zdarma", "f_2": "Auto Light &amp; Dark<br/>skleněný vzhled", "f_3": "Nativní aplikace<br/>v čistém SwiftUI", "ftag_3": "~1 MB", "f_4": "Plynulé 60 FPS<br/>scrollování ikon", "f_5": "Žádná ikona v liště,<br/>žádná tečka v Docku", "ftag_5": "LSUIElement", "f_6": "Zkratka ⌥ Space<br/>odkudkoli", "f_7": "Velikost ikon dle DPI<br/>(LoDPI i HiDPI)", "f_8": "Okamžité hledání,<br/>kategorie i seznam", "q_1": "Jak funguje kliknutí na Moshi v Docku?", "a_1": "Úplně stejně jako nativní Launchpad: připni Moshi.app do Docku. První klik otevře okno, druhý klik (nebo klik mimo / Esc) ho plynule zavře. Pod ikonou není žádná tečka a nic nepřekáží v horní liště.", "q_2": "Potřebuje Moshi oprávnění Zpřístupnění nebo vypnutý SIP?", "a_2": "Ne. Moshi funguje se 100% zapnutým SIPem a pro globální zkratku Option + Space používá nativní Carbon API — bez jakýchkoli systémových oprávnění.", "q_3": "Proč je scrollování tak plynulé i na starších Intel Macích?", "a_3": "Moshi předem renderuje .icns ikony do rychlých bitmap na pozadí a odděluje vrstvu stínu okna od scrollu, takže CoreAnimation při posouvání nepřepočítává blur.", "q_4": "Je Moshi opravdu úplně zdarma?", "a_4": "Ano — 100% zdarma a open-source pod MIT licencí, bez placených verzí, účtů a telemetrie.", "studio_Glyph": "Nativní editor ikon pro macOS — funguje se zapnutým SIPem i v plném SSV režimu včetně hromadné výměny balíčků.", "studio_Aera": "Okamžité přetahování dvojklikem bez 500ms zpoždění pro macOS a OpenCore — přesně jako Windows Precision Touchpad.", "studio_LenSMC": "Moderní Lenovo SMC kext a nativní companion appka s detekcí 65+ modelů, DYTC profily a lokalizovaným HUD.", "studio_SharpScaler": "Lilu plugin a nativní ovládací aplikace pro Intel Pipe Scaler (SKL/KBL/CFL/ICL) s nativním HiDPI škálováním."}};
+    const htmlKeys = new Set(["dlHeading", "f_1", "f_2", "f_3", "f_4", "f_5", "f_6", "f_7", "f_8"]);
+    const cliText = "git clone https://github.com/ConradZn/Moshi && cd Moshi && ./build_app.sh";
 
-    const i18n = {
-      en: {
-        navPreview: "Preview", navFeatures: "Features",
-        osPill: "Built for macOS 13 – 26 · PrismUI",
-        h1Line1: "Your Apps,", h1Line2: "Right Where", h1Line3: "They Belong",
-        heroSub: "The Floating macOS 27-Style Launcher — Fast, Clean, Free",
-        storyLine1: "Full-screen grids felt heavy. Spotlight felt cold.",
-        storyLine2: "So I built Moshi — one tap, zero clutter, pure speed.",
-        ctaDownload: "Download", ctaGithub: "View on GitHub",
-        metaReq: "Requires macOS 13+", metaVer: "Version", metaZip: "Download .zip", metaRel: "All releases",
-        metaFree: "100% Free & Open Source (MIT)", metaNative: "Pure SwiftUI · ~1 MB standalone binary",
-        tabDark: "Dark Mode", tabLight: "Light Mode", tabList: "List View",
-        featHeading: "Moshi Features", tagFree: "Free",
-        f1Title: "macOS 27 Window<br/>Launcher Style",
-        f2Title: "Auto Light &amp; Dark<br/>Glass Vibrancy",
-        f3Title: "Built Natively in<br/>Pure SwiftUI",
-        f4Title: "Silky 60 FPS<br/>Pre-Rendered Grid",
-        f5Title: "No Menu Bar Icon,<br/>No Dock Dot",
-        f6Title: "Global ⌥ Space<br/>Instant Hotkey",
-        f7Title: "DPI-Aware Icons<br/>(LoDPI &amp; HiDPI)",
-        f8Title: "Instant Search,<br/>Categories &amp; List",
-        q1: "How does clicking Moshi in the Dock work?",
-        a1: "Just like Apple's native Launchpad: pin Moshi.app to your Dock. Click once to open the floating window, click a second time (or click outside / press Esc) to close it smoothly. There is no running dot under the Dock icon and nothing cluttering your menu bar.",
-        q2: "Does Moshi require Accessibility permissions or disabling SIP?",
-        a2: "No. Moshi works 100% with System Integrity Protection (SIP) enabled and uses native Carbon hotkeys for Option + Space — so you never have to grant Accessibility or Screen Recording permissions.",
-        q3: "Why is scrolling so smooth even on older Intel Macs?",
-        a3: "Moshi pre-flattens multi-resolution .icns assets into fast bitmaps on a background thread and separates the static window shadow layer from the scroll view so CoreAnimation never re-blurs shadows while scrolling.",
-        q4: "Is Moshi really completely free?",
-        a4: "Yes — 100% free, open-source under the MIT License, with zero paywalls, zero accounts, and zero telemetry. You can download the ready-to-run .dmg or compile it yourself in seconds.",
-        faqLink: "Open an issue on GitHub →",
-        dlHeading: "Moshi — Clean, Fast App Launcher<br/>for macOS",
-        copyBtn: "Copy", copiedBtn: "Copied!",
-        footerNote: "Crafted natively in SwiftUI & AppKit for macOS.",
-        studioHeading: "More From ConradZn", studioFree: "Open Source",
-        glyphDesc: "Modern macOS icon customizer with Auto Squircle Builder, SIP-safe Apple Dock Launchers, and 1-click bulk SSV icon pack swaps.",
-        aeraDesc: "Zero-delay double-tap-to-drag for macOS & OpenCore — effortless precision touchpad feel."
-      },
-      cs: {
-        navPreview: "Ukázka", navFeatures: "Funkce",
-        osPill: "Pro macOS 13 – 26 · PrismUI",
-        h1Line1: "Tvoje appky,", h1Line2: "přesně tam", h1Line3: "kde mají být",
-        heroSub: "Plovoucí launcher ve stylu macOS 27 — rychlý, čistý, zdarma",
-        storyLine1: "Celoobrazovkový Launchpad brzdil. Spotlight byl moc strohý.",
-        storyLine2: "Tak vznikl Moshi — jeden klik, nula balastu, čistá rychlost.",
-        ctaDownload: "Stáhnout", ctaGithub: "Zdroj na GitHubu",
-        metaReq: "Vyžaduje macOS 13+", metaVer: "Verze", metaZip: "Stáhnout .zip", metaRel: "Všechny verze",
-        metaFree: "100% zdarma & Open Source (MIT)", metaNative: "Čisté SwiftUI · ~1 MB binárka",
-        tabDark: "Dark Mode", tabLight: "Light Mode", tabList: "Seznam",
-        featHeading: "Co Moshi umí", tagFree: "Zdarma",
-        f1Title: "Plovoucí okno ve stylu<br/>macOS 27",
-        f2Title: "Auto Light &amp; Dark<br/>skleněný vzhled",
-        f3Title: "Nativní aplikace<br/>v čistém SwiftUI",
-        f4Title: "Plynulé 60 FPS<br/>scrollování ikon",
-        f5Title: "Žádná ikona v liště,<br/>žádná tečka v Docku",
-        f6Title: "Zkratka ⌥ Space<br/>odkudkoli",
-        f7Title: "Velikost ikon dle DPI<br/>(LoDPI i HiDPI)",
-        f8Title: "Okamžité hledání,<br/>kategorie i seznam",
-        q1: "Jak funguje kliknutí na Moshi v Docku?",
-        a1: "Úplně stejně jako nativní Launchpad: připni Moshi.app do Docku. První klik otevře okno, druhý klik (nebo klik mimo / Esc) ho plynule zavře. Pod ikonou v Docku není žádná tečka spuštěné aplikace a nic nepřekáží v horní liště.",
-        q2: "Potřebuje Moshi oprávnění Zpřístupnění nebo vypnutý SIP?",
-        a2: "Ne. Moshi funguje se 100% zapnutým SIPem a pro globální zkratku Option + Space používá nativní Carbon API — nevyžaduje vůbec žádná systémová oprávnění.",
-        q3: "Proč je scrollování tak plynulé i na starších Intel Macích?",
-        a3: "Moshi předem renderuje vícevrstvé .icns ikony do rychlých bitmap na pozadí a odděluje vrstvu stínu okna od scrollu, takže CoreAnimation při posouvání nikdy zbytečně nepřepočítává blur.",
-        q4: "Je Moshi opravdu úplně zdarma?",
-        a4: "Ano — 100% zdarma a open-source pod MIT licencí, bez placených verzí, bez účtů a bez telemetrie. Stačí stáhnout .dmg nebo si appku během chvíle sestavit ze zdrojáků.",
-        faqLink: "Napsat návrh nebo chybu na GitHub →",
-        dlHeading: "Moshi — Rychlý a čistý launcher<br/>pro macOS",
-        copyBtn: "Kopírovat", copiedBtn: "Zkopírováno!",
-        footerNote: "Napsáno nativně ve SwiftUI a AppKit pro macOS.",
-        studioHeading: "Další projekty od ConradZn", studioFree: "Open Source",
-        glyphDesc: "Moderní nástroj na úpravu ikon v macOS — Auto Squircle, SIP-safe Dock Launchery i hromadná výměna SSV balíčků na 1 klik.",
-        aeraDesc: "Okamžité přetahování dvojklikem bez zpoždění pro macOS a OpenCore — přesně jako Windows Precision Touchpad."
-      }
-    };
-
-    const htmlKeys = new Set(["f1Title","f2Title","f3Title","f4Title","f5Title","f6Title","f7Title","f8Title","dlHeading"]);
     let lang = (navigator.language || "en").toLowerCase().startsWith("cs") ? "cs" : "en";
 
     function applyLang(l) {
@@ -1024,7 +990,8 @@
       btn.addEventListener("click", () => {
         document.querySelectorAll(".preview-tab").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
-        document.getElementById("shotImg").src = shots[btn.getAttribute("data-shot")];
+        const img = document.getElementById("shotImg");
+        if (img) img.src = shots[btn.getAttribute("data-shot")];
       });
     });
 
@@ -1037,7 +1004,7 @@
     });
 
     document.getElementById("copyCli").addEventListener("click", () => {
-      navigator.clipboard.writeText("git clone https://github.com/ConradZn/Moshi && cd Moshi && ./build_app.sh");
+      navigator.clipboard.writeText(cliText);
       const btn = document.getElementById("copyCli");
       btn.textContent = i18n[lang].copiedBtn;
       setTimeout(() => { btn.textContent = i18n[lang].copyBtn; }, 1600);
