@@ -62,6 +62,8 @@ cat > "$APP_BUNDLE/Contents/Info.plist" <<EOF
     <string>13.0</string>
     <key>LSUIElement</key>
     <true/>
+    <key>NSAppSleepDisabled</key>
+    <true/>
     <key>NSHighResolutionCapable</key>
     <true/>
     <key>NSPrincipalClass</key>
