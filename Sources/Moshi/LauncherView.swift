@@ -1,15 +1,17 @@
 import SwiftUI
 import AppKit
 
-/// Shared layout & animation state (dynamically sized to the user's screen DPI & resolution).
+/// Shared layout & focus state (dynamically sized to the user's screen DPI & resolution).
 final class LauncherMotionState: ObservableObject {
-    @Published var isVisible: Bool = false
-    @Published var focusTrigger: Int = 0
     @Published var cardWidth: CGFloat = 920
     @Published var cardHeight: CGFloat = 585
     @Published var iconSize: CGFloat = 72
     @Published var labelFontSize: CGFloat = 12.5
     @Published var columnCount: Int = 7
+
+    /// Non-published direct hooks so opening/closing causes ZERO SwiftUI re-renders.
+    weak var searchField: NSTextField?
+    var clearSearchIfNeeded: (() -> Void)?
 
     func updateMetrics(for screen: NSScreen?) {
         let vf = screen?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1440, height: 810)
@@ -23,12 +25,25 @@ final class LauncherMotionState: ObservableObject {
         let baseIcon: CGFloat = (scale < 1.5) ? 74 : 70
         let widthFactor = min(max(w / 920.0, 0.92), 1.12)
         let computedIcon = round(baseIcon * widthFactor)
+        let computedFont: CGFloat = (scale < 1.5) ? 12.5 : 12.0
+        let computedCols = (w >= 860) ? 7 : 6
 
-        self.cardWidth = w
-        self.cardHeight = h
-        self.iconSize = computedIcon
-        self.labelFontSize = (scale < 1.5) ? 12.5 : 12.0
-        self.columnCount = (w >= 860) ? 7 : 6
+        // Only mutate @Published properties when screen metrics actually change (avoids full SwiftUI redraw on every open)
+        if self.cardWidth != w { self.cardWidth = w }
+        if self.cardHeight != h { self.cardHeight = h }
+        if self.iconSize != computedIcon { self.iconSize = computedIcon }
+        if self.labelFontSize != computedFont { self.labelFontSize = computedFont }
+        if self.columnCount != computedCols { self.columnCount = computedCols }
+    }
+
+    func focusSearchBar() {
+        clearSearchIfNeeded?()
+        if let tf = searchField, let win = tf.window {
+            win.makeFirstResponder(tf)
+            if let editor = tf.currentEditor() {
+                editor.selectedRange = NSRange(location: tf.stringValue.count, length: 0)
+            }
+        }
     }
 }
 
@@ -91,7 +106,7 @@ struct LauncherSearchField: NSViewRepresentable {
     @Binding var text: String
     var placeholder: String
     var isDark: Bool
-    var focusTrigger: Int
+    var onRegisterField: (NSTextField) -> Void
     var onSubmit: () -> Void
     var onEscape: () -> Void
 
@@ -106,6 +121,7 @@ struct LauncherSearchField: NSViewRepresentable {
         tf.delegate = context.coordinator
         tf.lineBreakMode = .byTruncatingTail
         applyAppearance(to: tf)
+        onRegisterField(tf)
         return tf
     }
 
@@ -115,15 +131,7 @@ struct LauncherSearchField: NSViewRepresentable {
             nsView.stringValue = text
         }
         applyAppearance(to: nsView)
-        if context.coordinator.lastFocusTrigger != focusTrigger {
-            context.coordinator.lastFocusTrigger = focusTrigger
-            DispatchQueue.main.async {
-                nsView.window?.makeFirstResponder(nsView)
-                if let editor = nsView.currentEditor() {
-                    editor.selectedRange = NSRange(location: nsView.stringValue.count, length: 0)
-                }
-            }
-        }
+        onRegisterField(nsView)
     }
 
     private func applyAppearance(to tf: NSTextField) {
@@ -141,7 +149,6 @@ struct LauncherSearchField: NSViewRepresentable {
 
     final class Coordinator: NSObject, NSTextFieldDelegate {
         var parent: LauncherSearchField
-        var lastFocusTrigger: Int = -1
 
         init(_ parent: LauncherSearchField) {
             self.parent = parent
@@ -249,22 +256,14 @@ struct LauncherView: View {
             cardContent
                 .frame(width: motion.cardWidth, height: motion.cardHeight)
         }
-        .scaleEffect(motion.isVisible ? 1.0 : 0.91)
-        .offset(y: motion.isVisible ? 0 : 12)
-        .opacity(motion.isVisible ? 1.0 : 0.0)
-        .animation(
-            motion.isVisible
-                ? .spring(response: 0.26, dampingFraction: 0.84)
-                : .easeIn(duration: 0.14),
-            value: motion.isVisible
-        )
         .frame(width: motion.cardWidth + 60, height: motion.cardHeight + 60)
         .onAppear {
             loginItemOn = isLoginItemEnabled()
-        }
-        .onChange(of: motion.focusTrigger) { _ in
-            searchText = ""
-            loginItemOn = isLoginItemEnabled()
+            motion.clearSearchIfNeeded = {
+                if !searchText.isEmpty {
+                    searchText = ""
+                }
+            }
         }
     }
 
@@ -322,7 +321,9 @@ struct LauncherView: View {
                 text: $searchText,
                 placeholder: s.applications,
                 isDark: isDark,
-                focusTrigger: motion.focusTrigger,
+                onRegisterField: { tf in
+                    motion.searchField = tf
+                },
                 onSubmit: handleSubmit,
                 onEscape: handleEscape
             )
