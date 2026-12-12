@@ -27,8 +27,38 @@ enum MoshiLang: String, CaseIterable, Identifiable {
     }
 
     static var systemDefault: MoshiLang {
-        let code = String((Locale.preferredLanguages.first ?? "en").prefix(2)).lowercased()
-        return MoshiLang(rawValue: code) ?? .en
+        // 1. Check OS preferred languages in priority order
+        for pref in Locale.preferredLanguages {
+            let code = String(pref.prefix(2)).lowercased()
+            if let match = MoshiLang(rawValue: code) {
+                return match
+            }
+        }
+        // 2. Fallback to OS region / country code
+        let region: String
+        if #available(macOS 13.0, *) {
+            region = Locale.current.region?.identifier.uppercased() ?? ""
+        } else {
+            region = (Locale.current as NSLocale).object(forKey: .countryCode) as? String ?? ""
+        }
+        switch region {
+        case "CZ": return .cs
+        case "SK": return .sk
+        case "DE", "AT", "CH", "LI": return .de
+        case "FR", "MC": return .fr
+        case "ES", "MX", "AR", "CO", "CL", "PE": return .es
+        case "IT", "SM", "VA": return .it
+        case "PL": return .pl
+        case "PT", "BR": return .pt
+        case "NL", "BE": return .nl
+        case "SE": return .sv
+        case "TR": return .tr
+        case "UA": return .uk
+        case "JP": return .ja
+        case "KR": return .ko
+        case "CN", "TW", "HK", "MO": return .zh
+        default: return .en
+        }
     }
 }
 

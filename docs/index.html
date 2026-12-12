@@ -433,42 +433,6 @@
     }
     .faq-contact:hover { text-decoration: underline; }
 
-    .lang-section {
-      max-width: 960px;
-      margin: 0 auto 108px;
-      padding: 0 24px;
-      text-align: center;
-    }
-    .lang-grid {
-      display: grid;
-      grid-template-columns: repeat(8, minmax(0, 1fr));
-      gap: 28px 18px;
-      margin-top: 44px;
-    }
-    .lang-item {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-    }
-    .lang-flag {
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      background: #FFFFFF;
-      border: 1px solid rgba(17, 19, 24, 0.08);
-      box-shadow: 0 6px 18px rgba(17, 19, 24, 0.06);
-      display: grid;
-      place-items: center;
-      font-size: 24px;
-      line-height: 1;
-    }
-    .lang-name {
-      font-size: 12.5px;
-      font-weight: 500;
-      color: var(--ink-secondary);
-    }
-
     .bottom-band {
       position: relative;
       background: linear-gradient(to bottom, var(--bg) 0px, var(--bg) 155px, var(--footer-bg) 155px, var(--footer-bg) 100%);
@@ -596,6 +560,42 @@
     .studio-card:hover .studio-arrow { transform: translate(2px, -2px); opacity: 1; }
     .studio-card p { font-size: 14px; line-height: 1.5; max-width: 400px; opacity: 0.78; }
 
+    .lang-section {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 6px 24px 86px;
+      text-align: center;
+    }
+    .lang-grid {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: 28px 18px;
+      margin-top: 44px;
+    }
+    .lang-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .lang-flag {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 1px solid rgba(17, 19, 24, 0.08);
+      box-shadow: 0 6px 18px rgba(17, 19, 24, 0.06);
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+      line-height: 1;
+    }
+    .lang-name {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+    }
+
     @media (max-width: 880px) {
       .features-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .lang-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -670,7 +670,7 @@
             <a href="https://github.com/ConradZn/Moshi/releases" target="_blank" rel="noopener" data-i18n="metaRel">Releases</a>
           </div>
           <div class="meta-row">
-            <span data-i18n="metaExtra">Free · Open Source (MIT) · ~1 MB</span>
+            <span data-i18n="metaExtra">Free · 16 languages · Open Source (MIT) · ~1 MB</span>
           </div>
         </div>
       </div>
@@ -684,7 +684,7 @@
       <button class="preview-tab" data-shot="list" data-i18n="tab_list">List</button>
     </div>
     <div class="preview-frame">
-      <img id="shotImg" src="./screenshots/dark.png?v=4" alt="Moshi preview" />
+      <img id="shotImg" src="./screenshots/dark.png?v=5" alt="Moshi preview" />
     </div>
   </section>
 
@@ -891,12 +891,12 @@
   </section>
 
   <script>
-    const shots = {"dark": "./screenshots/dark.png?v=4", "light": "./screenshots/light.png?v=4", "list": "./screenshots/list.png?v=4"};
-    const i18n = {"en": {"navPreview": "Preview", "navFeatures": "Features", "osPill": "macOS 13 – 26", "h1_1": "Your apps,", "h1_2": "one click", "h1_3": "away.", "heroSub": "A small floating app launcher for macOS.", "story1": "Fullscreen Launchpad feels slow. Spotlight feels empty.", "story2": "Moshi opens fast, stays out of the way, and gets you to your apps.", "ctaDownload": "Download Moshi", "ctaGithub": "GitHub", "metaReq": "macOS 13+", "metaVer": "v1.0.0", "metaAlt": ".zip", "metaRel": "Releases", "metaExtra": "Free · Open Source (MIT) · ~1 MB", "featHeading": "What's inside", "langHeading": "Supported Languages", "faqLink": "Issues on GitHub →", "dlHeading": "Get Moshi for macOS", "copyBtn": "Copy", "copiedBtn": "Copied", "footerNote": "Made for macOS by ConradZn.", "studioHeading": "More apps", "studioOpen": "Open Source", "matrixSub": "PS_CTRL_1_A · PS_WIN_POS · PS_WIN_SZ", "mCol1": "Intel iGPU", "mCol3": "Filters", "mCol4": "1:1 & Integer", "mCol5": "HW Nearest", "tab_dark": "Dark", "tab_light": "Light", "tab_list": "List", "f_1": "Floating window", "ftag_1": "Free", "f_2": "Light &amp; Dark mode", "f_3": "Pure SwiftUI", "ftag_3": "~1 MB", "f_4": "Smooth 60 FPS scroll", "f_5": "No menu bar or<br/>Dock dot", "f_6": "⌥ Space shortcut", "f_7": "LoDPI &amp; HiDPI sizing", "f_8": "Search, categories<br/>&amp; list", "q_1": "How does the Dock icon work?", "a_1": "Pin Moshi.app to your Dock. Click once to open, click again (or press Esc) to close. No running dot and no menu bar icon.", "q_2": "Does it need Accessibility or SIP off?", "a_2": "No. Works with SIP enabled and needs zero permissions. Option + Space works out of the box.", "q_3": "Why is scrolling smooth on older Macs?", "a_3": "Icons are pre-rendered in the background and the window shadow doesn't redraw while you scroll.", "q_4": "Is it free?", "a_4": "Yes. Free, open source (MIT), no accounts, no tracking.", "studio_Glyph": "Swap app, folder, and system SSV icons in a few clicks.", "studio_Aera": "0 ms trackpad drag release on macOS and OpenCore.", "studio_LenSMC": "Lenovo SMC kext and app for thermals, battery cap, and Fn HUDs.", "studio_SharpScaler": "Live Intel Pipe Scaler filters and native HiDPI for Intel graphics."}, "cs": {"navPreview": "Ukázka", "navFeatures": "Funkce", "osPill": "macOS 13 – 26", "h1_1": "Tvoje appky,", "h1_2": "na jeden", "h1_3": "klik.", "heroSub": "Lehký plovoucí launcher aplikací pro macOS.", "story1": "Celoobrazovkový Launchpad zdržuje. Spotlight je moc strohý.", "story2": "Moshi se otevře hned, nepřekáží a pustí, co potřebuješ.", "ctaDownload": "Stáhnout Moshi", "ctaGithub": "GitHub", "metaReq": "macOS 13+", "metaVer": "v1.0.0", "metaAlt": ".zip", "metaRel": "Verze", "metaExtra": "Zdarma · Open Source (MIT) · ~1 MB", "featHeading": "Co umí", "langHeading": "Podporované jazyky", "faqLink": "Napsat na GitHub →", "dlHeading": "Stáhnout Moshi pro macOS", "copyBtn": "Kopírovat", "copiedBtn": "Hotovo", "footerNote": "Pro macOS od ConradZn.", "studioHeading": "Další appky", "studioOpen": "Open Source", "matrixSub": "PS_CTRL_1_A · PS_WIN_POS · PS_WIN_SZ", "mCol1": "Intel iGPU", "mCol3": "Filtry", "mCol4": "1:1 & Integer", "mCol5": "HW Nearest", "tab_dark": "Tmavý", "tab_light": "Světlý", "tab_list": "Seznam", "f_1": "Plovoucí okno", "ftag_1": "Zdarma", "f_2": "Světlý i tmavý režim", "f_3": "Čistý SwiftUI", "ftag_3": "~1 MB", "f_4": "Plynulý 60 FPS scroll", "f_5": "Bez lišty a tečky<br/>v Docku", "f_6": "Zkratka ⌥ Space", "f_7": "Velikost podle DPI", "f_8": "Hledání, kategorie<br/>a seznam", "q_1": "Jak funguje ikona v Docku?", "a_1": "Připni Moshi.app do Docku. První klik otevře, druhý klik (nebo Esc) zavře. Žádná tečka pod ikonou ani ikona v horní liště.", "q_2": "Potřebuje oprávnění nebo vypnutý SIP?", "a_2": "Ne. Funguje normálně se zapnutým SIPem a bez jakýchkoli oprávnění. Option + Space jede hned.", "q_3": "Proč se scroll neseká ani na starším Macu?", "a_3": "Ikony se připraví na pozadí a stín okna se při scrollování nepřekresluje.", "q_4": "Je to zdarma?", "a_4": "Jo. Úplně zdarma pod MIT licencí, bez účtů a bez sběru dat.", "studio_Glyph": "Výměna ikon aplikací, složek i systémových balíčků na pár kliků.", "studio_Aera": "Okamžité 0 ms puštění při tažení na trackpadu pro macOS a OpenCore.", "studio_LenSMC": "Lenovo SMC kext a appka pro teploty, limit baterie a Fn HUD.", "studio_SharpScaler": "Živé filtry Intel Pipe Scaleru a nativní HiDPI pro Intel grafiky."}};
+    const shots = {"dark": "./screenshots/dark.png?v=5", "light": "./screenshots/light.png?v=5", "list": "./screenshots/list.png?v=5"};
+    const i18n = {"en": {"navPreview": "Preview", "navFeatures": "Features", "osPill": "macOS 13 – 26", "h1_1": "Your apps,", "h1_2": "one click", "h1_3": "away.", "heroSub": "A small floating app launcher for macOS.", "story1": "Fullscreen Launchpad feels slow. Spotlight feels empty.", "story2": "Moshi opens fast, stays out of the way, and gets you to your apps.", "ctaDownload": "Download Moshi", "ctaGithub": "GitHub", "metaReq": "macOS 13+", "metaVer": "v1.0.0", "metaAlt": ".zip", "metaRel": "Releases", "metaExtra": "Free · 16 languages · Open Source (MIT) · ~1 MB", "featHeading": "What's inside", "langHeading": "Supported Languages", "faqLink": "Issues on GitHub →", "dlHeading": "Get Moshi for macOS", "copyBtn": "Copy", "copiedBtn": "Copied", "footerNote": "Made for macOS by ConradZn.", "studioHeading": "More apps", "studioOpen": "Open Source", "matrixSub": "PS_CTRL_1_A · PS_WIN_POS · PS_WIN_SZ", "mCol1": "Intel iGPU", "mCol3": "Filters", "mCol4": "1:1 & Integer", "mCol5": "HW Nearest", "tab_dark": "Dark", "tab_light": "Light", "tab_list": "List", "f_1": "Floating window", "ftag_1": "Free", "f_2": "Light &amp; Dark mode", "f_3": "Pure SwiftUI", "ftag_3": "~1 MB", "f_4": "Smooth 60 FPS scroll", "f_5": "No menu bar or<br/>Dock dot", "f_6": "⌥ Space shortcut", "f_7": "LoDPI &amp; HiDPI sizing", "f_8": "Search, categories<br/>&amp; list", "q_1": "How does the Dock icon work?", "a_1": "Pin Moshi.app to your Dock. Click once to open, click again (or press Esc) to close. No running dot and no menu bar icon.", "q_2": "Does it need Accessibility or SIP off?", "a_2": "No. Works with SIP enabled and needs zero permissions. Option + Space works out of the box.", "q_3": "Why is scrolling smooth on older Macs?", "a_3": "Icons are pre-rendered in the background and the window shadow doesn't redraw while you scroll.", "q_4": "Is it free?", "a_4": "Yes. Free, open source (MIT), no accounts, no tracking.", "studio_Glyph": "Swap app, folder, and system SSV icons in a few clicks.", "studio_Aera": "0 ms trackpad drag release on macOS and OpenCore.", "studio_LenSMC": "Lenovo SMC kext and app for thermals, battery cap, and Fn HUDs.", "studio_SharpScaler": "Live Intel Pipe Scaler filters and native HiDPI for Intel graphics."}, "cs": {"navPreview": "Ukázka", "navFeatures": "Funkce", "osPill": "macOS 13 – 26", "h1_1": "Tvoje appky,", "h1_2": "na jeden", "h1_3": "klik.", "heroSub": "Lehký plovoucí launcher aplikací pro macOS.", "story1": "Celoobrazovkový Launchpad zdržuje. Spotlight je moc strohý.", "story2": "Moshi se otevře hned, nepřekáží a pustí, co potřebuješ.", "ctaDownload": "Stáhnout Moshi", "ctaGithub": "GitHub", "metaReq": "macOS 13+", "metaVer": "v1.0.0", "metaAlt": ".zip", "metaRel": "Verze", "metaExtra": "Zdarma · 16 jazyků · Open Source (MIT) · ~1 MB", "featHeading": "Co umí", "langHeading": "Podporované jazyky", "faqLink": "Napsat na GitHub →", "dlHeading": "Stáhnout Moshi pro macOS", "copyBtn": "Kopírovat", "copiedBtn": "Hotovo", "footerNote": "Pro macOS od ConradZn.", "studioHeading": "Další appky", "studioOpen": "Open Source", "matrixSub": "PS_CTRL_1_A · PS_WIN_POS · PS_WIN_SZ", "mCol1": "Intel iGPU", "mCol3": "Filtry", "mCol4": "1:1 & Integer", "mCol5": "HW Nearest", "tab_dark": "Tmavý", "tab_light": "Světlý", "tab_list": "Seznam", "f_1": "Plovoucí okno", "ftag_1": "Zdarma", "f_2": "Světlý i tmavý režim", "f_3": "Čistý SwiftUI", "ftag_3": "~1 MB", "f_4": "Plynulý 60 FPS scroll", "f_5": "Bez lišty a tečky<br/>v Docku", "f_6": "Zkratka ⌥ Space", "f_7": "Velikost podle DPI", "f_8": "Hledání, kategorie<br/>a seznam", "q_1": "Jak funguje ikona v Docku?", "a_1": "Připni Moshi.app do Docku. První klik otevře, druhý klik (nebo Esc) zavře. Žádná tečka pod ikonou ani ikona v horní liště.", "q_2": "Potřebuje oprávnění nebo vypnutý SIP?", "a_2": "Ne. Funguje normálně se zapnutým SIPem a bez jakýchkoli oprávnění. Option + Space jede hned.", "q_3": "Proč se scroll neseká ani na starším Macu?", "a_3": "Ikony se připraví na pozadí a stín okna se při scrollování nepřekresluje.", "q_4": "Je to zdarma?", "a_4": "Jo. Úplně zdarma pod MIT licencí, bez účtů a bez sběru dat.", "studio_Glyph": "Výměna ikon aplikací, složek i systémových balíčků na pár kliků.", "studio_Aera": "Okamžité 0 ms puštění při tažení na trackpadu pro macOS a OpenCore.", "studio_LenSMC": "Lenovo SMC kext a appka pro teploty, limit baterie a Fn HUD.", "studio_SharpScaler": "Živé filtry Intel Pipe Scaleru a nativní HiDPI pro Intel grafiky."}};
     const htmlKeys = new Set(["f_1", "f_2", "f_3", "f_4", "f_5", "f_6", "f_7", "f_8"]);
     const cliText = "git clone https://github.com/ConradZn/Moshi && cd Moshi && ./build_app.sh";
 
-    let lang = (navigator.language || "en").toLowerCase().startsWith("cs") ? "cs" : "en";
+    let lang = "en";
 
     function applyLang(l) {
       lang = l;
