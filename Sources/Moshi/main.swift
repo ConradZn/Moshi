@@ -20,6 +20,8 @@ final class LauncherAppDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
     private var isShown: Bool = false
     private var lastHideTimestamp: CFAbsoluteTime = 0
     private var animationToken: UInt64 = 0
+    private var appNapActivity: NSObjectProtocol?
+    private var wakeObserver: NSObjectProtocol?
 
     static weak var shared: LauncherAppDelegate?
 
@@ -33,10 +35,38 @@ final class LauncherAppDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
         // Accessory (LSUIElement) mode: NO running dot under the Dock icon & no menu bar icon — behaves just like native Launchpad!
         NSApp.setActivationPolicy(.accessory)
 
+        // Prevent macOS App Nap from throttling or paging out Moshi during idle/sleep (still allows normal system sleep, 0% idle CPU)
+        appNapActivity = ProcessInfo.processInfo.beginActivity(
+            options: [.userInitiatedAllowingIdleSystemSleep, .latencyCritical],
+            reason: "Keep Moshi launcher responsive on instant wake"
+        )
+
         motion.updateMetrics(for: NSScreen.main)
         setupPanel()
         if catalog.hotkeyEnabled {
             registerGlobalHotkey()
+        }
+
+        // Re-warm panel backing & refresh apps silently after Mac wakes from sleep
+        wakeObserver = NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.didWakeNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            guard let self = self else { return }
+            self.motion.updateMetrics(for: NSScreen.main)
+            self.catalog.refreshIfDirectoriesChanged()
+            if let p = self.panel, !self.isShown {
+                // Touch layer off-screen so WindowServer keeps GPU backing warm after sleep
+                p.alphaValue = 0.0
+                p.orderBack(nil)
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
+                    if !self.isShown {
+                        p.orderOut(nil)
+                        p.alphaValue = 1.0
+                    }
+                }
+            }
         }
 
         showLauncher()
@@ -59,6 +89,14 @@ final class LauncherAppDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
 
     func applicationWillTerminate(_ notification: Notification) {
         unregisterGlobalHotkey()
+        if let act = appNapActivity {
+            ProcessInfo.processInfo.endActivity(act)
+            appNapActivity = nil
+        }
+        if let obs = wakeObserver {
+            NSWorkspace.shared.notificationCenter.removeObserver(obs)
+            wakeObserver = nil
+        }
     }
 
     // MARK: - Floating Window Setup
@@ -189,10 +227,14 @@ final class LauncherAppDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
 
             layer.add(scaleAnim, forKey: "moshiOpenScale")
             layer.add(fadeAnim, forKey: "moshiOpenFade")
+            CATransaction.flush()
         }
 
         installEventMonitors()
-        catalog.refreshIfDirectoriesChanged()
+        // Run directory freshness check AFTER open animation finishes so I/O never delays first frame
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { [weak self] in
+            self?.catalog.refreshIfDirectoriesChanged()
+        }
     }
 
     func hideLauncher(immediate: Bool = false) {
