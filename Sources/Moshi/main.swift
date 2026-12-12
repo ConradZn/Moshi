@@ -1,6 +1,7 @@
 import AppKit
 import SwiftUI
 import Carbon
+import QuartzCore
 
 final class LauncherPanel: NSPanel {
     override var canBecomeKey: Bool { true }
@@ -104,11 +105,20 @@ final class LauncherAppDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
         )
 
         let host = NSHostingView(rootView: rootView)
+        host.wantsLayer = true
         host.frame = NSRect(origin: .zero, size: size)
         p.contentView = host
 
         self.panel = p
         self.hostingView = host
+    }
+
+    private func centeredScaleTransform(scale: CGFloat, dy: CGFloat, size: CGSize) -> CATransform3D {
+        var t = CATransform3DIdentity
+        t = CATransform3DTranslate(t, size.width * 0.5, size.height * 0.5 + dy, 0)
+        t = CATransform3DScale(t, scale, scale, 1.0)
+        t = CATransform3DTranslate(t, -size.width * 0.5, -size.height * 0.5, 0)
+        return t
     }
 
     func toggleLauncher() {
@@ -122,7 +132,6 @@ final class LauncherAppDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
     func showLauncher() {
         guard let p = panel else { return }
         animationToken &+= 1
-        let token = animationToken
         isShown = true
 
         // Adapt dynamically to the active screen's resolution & DPI (no-op if unchanged)
@@ -146,22 +155,40 @@ final class LauncherAppDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
         }
 
         p.ignoresMouseEvents = false
-        if !p.isVisible {
-            p.alphaValue = 0.0
-        }
+        p.alphaValue = 1.0
         NSApp.activate(ignoringOtherApps: true)
         p.makeKeyAndOrderFront(nil)
         motion.focusSearchBar()
 
-        // Pure GPU-composited window alpha fade: 0 ms SwiftUI re-layout, instant on Intel UHD 620
-        NSAnimationContext.runAnimationGroup({ ctx in
-            ctx.duration = 0.11
-            ctx.timingFunction = CAMediaTimingFunction(name: .easeOut)
-            p.animator().alphaValue = 1.0
-        }, completionHandler: { [weak self] in
-            guard let self = self, self.animationToken == token, self.isShown else { return }
-            p.alphaValue = 1.0
-        })
+        // GPU-composited CoreAnimation spring pop + fade (0 ms SwiftUI re-layout!)
+        if let layer = hostingView?.layer {
+            let startTransform = centeredScaleTransform(scale: 0.88, dy: -16, size: winSize)
+
+            CATransaction.begin()
+            CATransaction.setDisableActions(true)
+            layer.removeAllAnimations()
+            layer.opacity = 1.0
+            layer.transform = CATransform3DIdentity
+            CATransaction.commit()
+
+            let scaleAnim = CASpringAnimation(keyPath: "transform")
+            scaleAnim.fromValue = NSValue(caTransform3D: startTransform)
+            scaleAnim.toValue = NSValue(caTransform3D: CATransform3DIdentity)
+            scaleAnim.mass = 0.85
+            scaleAnim.stiffness = 460
+            scaleAnim.damping = 30
+            scaleAnim.initialVelocity = 2.0
+            scaleAnim.duration = scaleAnim.settlingDuration
+
+            let fadeAnim = CABasicAnimation(keyPath: "opacity")
+            fadeAnim.fromValue = 0.0
+            fadeAnim.toValue = 1.0
+            fadeAnim.duration = 0.14
+            fadeAnim.timingFunction = CAMediaTimingFunction(name: .easeOut)
+
+            layer.add(scaleAnim, forKey: "moshiOpenScale")
+            layer.add(fadeAnim, forKey: "moshiOpenFade")
+        }
 
         installEventMonitors()
     }
@@ -177,20 +204,48 @@ final class LauncherAppDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
         let token = animationToken
         p.ignoresMouseEvents = true
 
-        if immediate {
-            p.alphaValue = 0.0
+        guard !immediate, let layer = hostingView?.layer else {
+            hostingView?.layer?.removeAllAnimations()
+            hostingView?.layer?.opacity = 1.0
+            hostingView?.layer?.transform = CATransform3DIdentity
             p.orderOut(nil)
             return
         }
 
-        NSAnimationContext.runAnimationGroup({ ctx in
-            ctx.duration = 0.075
-            ctx.timingFunction = CAMediaTimingFunction(name: .easeIn)
-            p.animator().alphaValue = 0.0
-        }, completionHandler: { [weak self] in
+        let winSize = p.frame.size
+        let currentTransform = layer.presentation()?.transform ?? CATransform3DIdentity
+        let currentOpacity = layer.presentation()?.opacity ?? 1.0
+        let endTransform = centeredScaleTransform(scale: 0.90, dy: -12, size: winSize)
+
+        CATransaction.begin()
+        CATransaction.setCompletionBlock { [weak self] in
             guard let self = self, self.animationToken == token, !self.isShown else { return }
             p.orderOut(nil)
-        })
+            CATransaction.begin()
+            CATransaction.setDisableActions(true)
+            layer.removeAllAnimations()
+            layer.opacity = 1.0
+            layer.transform = CATransform3DIdentity
+            CATransaction.commit()
+        }
+
+        let scaleAnim = CABasicAnimation(keyPath: "transform")
+        scaleAnim.fromValue = NSValue(caTransform3D: currentTransform)
+        scaleAnim.toValue = NSValue(caTransform3D: endTransform)
+        scaleAnim.duration = 0.14
+        scaleAnim.timingFunction = CAMediaTimingFunction(name: .easeIn)
+
+        let fadeAnim = CABasicAnimation(keyPath: "opacity")
+        fadeAnim.fromValue = currentOpacity
+        fadeAnim.toValue = 0.0
+        fadeAnim.duration = 0.13
+        fadeAnim.timingFunction = CAMediaTimingFunction(name: .easeIn)
+
+        layer.transform = endTransform
+        layer.opacity = 0.0
+        layer.add(scaleAnim, forKey: "moshiCloseScale")
+        layer.add(fadeAnim, forKey: "moshiCloseFade")
+        CATransaction.commit()
     }
 
     func windowDidResignKey(_ notification: Notification) {
