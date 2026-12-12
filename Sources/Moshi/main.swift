@@ -191,6 +191,7 @@ final class LauncherAppDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
         }
 
         installEventMonitors()
+        catalog.refreshIfDirectoriesChanged()
     }
 
     func hideLauncher(immediate: Bool = false) {
