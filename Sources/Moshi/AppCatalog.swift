@@ -56,6 +56,14 @@ final class AppCatalog: ObservableObject {
     /// Pre-rasterized bitmap icons keyed by app.id so scrolling never decodes .icns on the main thread.
     private var iconCache: [String: NSImage] = [:]
     private let cacheLock = NSLock()
+    private var dirWatchers: [DispatchSourceFileSystemObject] = []
+    private var dirFDs: [Int32] = []
+    private var watchDebounce: DispatchWorkItem?
+    private var lastDirFingerprint: String = ""
+
+    deinit {
+        stopDirectoryWatchers()
+    }
 
     init() {
         let defaults = UserDefaults.standard
@@ -78,6 +86,82 @@ final class AppCatalog: ObservableObject {
             self.hotkeyEnabled = defaults.bool(forKey: "Moshi.hotkeyEnabled")
         }
         reload()
+        startDirectoryWatchers()
+    }
+
+    private static var watchedDirPaths: [String] {
+        let homeApps = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Applications").path
+        return [
+            "/Applications",
+            "/Applications/Utilities",
+            homeApps,
+            "/System/Applications",
+            "/System/Applications/Utilities"
+        ]
+    }
+
+    private static func computeDirFingerprint() -> String {
+        let fm = FileManager.default
+        return watchedDirPaths.map { path in
+            let mtime = (try? fm.attributesOfItem(atPath: path)[.modificationDate] as? Date)?.timeIntervalSince1970 ?? 0
+            let count = (try? fm.contentsOfDirectory(atPath: path).count) ?? -1
+            return "\(path):\(Int(mtime)):\(count)"
+        }.joined(separator: "|")
+    }
+
+    private func startDirectoryWatchers() {
+        stopDirectoryWatchers()
+        for path in Self.watchedDirPaths {
+            let fd = open(path, O_EVTONLY)
+            guard fd >= 0 else { continue }
+            dirFDs.append(fd)
+            let src = DispatchSource.makeFileSystemObjectSource(
+                fileDescriptor: fd,
+                eventMask: [.write, .rename, .delete, .extend],
+                queue: DispatchQueue.global(qos: .utility)
+            )
+            src.setEventHandler { [weak self] in
+                self?.scheduleDebouncedReload()
+            }
+            src.setCancelHandler {
+                close(fd)
+            }
+            src.resume()
+            dirWatchers.append(src)
+        }
+    }
+
+    private func stopDirectoryWatchers() {
+        watchDebounce?.cancel()
+        watchDebounce = nil
+        for src in dirWatchers {
+            src.cancel()
+        }
+        dirWatchers.removeAll()
+        dirFDs.removeAll()
+    }
+
+    private func scheduleDebouncedReload() {
+        DispatchQueue.main.async { [weak self] in
+            guard let self = self else { return }
+            self.watchDebounce?.cancel()
+            let work = DispatchWorkItem { [weak self] in
+                self?.reload(incremental: true)
+            }
+            self.watchDebounce = work
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.45, execute: work)
+        }
+    }
+
+    /// Ultra-fast background freshness check called when launcher opens (0 ms UI impact).
+    func refreshIfDirectoriesChanged() {
+        DispatchQueue.global(qos: .utility).async { [weak self] in
+            guard let self = self else { return }
+            let fp = Self.computeDirFingerprint()
+            if fp != self.lastDirFingerprint {
+                self.reload(incremental: true)
+            }
+        }
     }
 
     func hideApp(_ app: LaunchAppItem) {
@@ -181,23 +265,38 @@ final class AppCatalog: ObservableObject {
         return rendered
     }
 
-    func reload() {
-        isLoading = true
+    func reload(incremental: Bool = false) {
+        if !incremental {
+            DispatchQueue.main.async { self.isLoading = true }
+        }
         let scale = NSScreen.main?.backingScaleFactor ?? 1.0
         let targetPx = Int(round(80.0 * max(scale, 2.0))) // crisp 160px bitmap ready for both LoDPI & HiDPI
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+            guard let self = self else { return }
+            let fp = Self.computeDirFingerprint()
             let discovered = Self.scanInstalledApps()
+
+            self.cacheLock.lock()
+            let existingCache = incremental ? self.iconCache : [:]
+            self.cacheLock.unlock()
+
             var prebuilt: [String: NSImage] = [:]
             prebuilt.reserveCapacity(discovered.count)
             for app in discovered {
-                prebuilt[app.id] = Self.prerenderIcon(forPath: app.url.path, pixelSize: targetPx)
+                if let cached = existingCache[app.id] {
+                    prebuilt[app.id] = cached
+                } else {
+                    prebuilt[app.id] = Self.prerenderIcon(forPath: app.url.path, pixelSize: targetPx)
+                }
             }
             DispatchQueue.main.async {
-                guard let self = self else { return }
+                self.lastDirFingerprint = fp
                 self.cacheLock.lock()
                 self.iconCache = prebuilt
                 self.cacheLock.unlock()
-                self.apps = discovered
+                if self.apps != discovered {
+                    self.apps = discovered
+                }
                 self.isLoading = false
             }
         }
@@ -260,8 +359,27 @@ final class AppCatalog: ObservableObject {
                 options: [.skipsHiddenFiles]
             ) else { continue }
 
+            // Collect top-level .app bundles AND 1-level nested .app bundles (e.g. /Applications/Utilities/...)
+            var candidates: [(URL, Bool)] = []
             for item in items {
-                guard item.pathExtension.lowercased() == "app" else { continue }
+                if item.pathExtension.lowercased() == "app" {
+                    candidates.append((item, isUtilDir))
+                } else if !dirPath.hasPrefix("/System/Applications") {
+                    let isSubdir = (try? item.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) ?? false
+                    if isSubdir, let subItems = try? fm.contentsOfDirectory(
+                        at: item,
+                        includingPropertiesForKeys: [.isDirectoryKey, .isSymbolicLinkKey],
+                        options: [.skipsHiddenFiles]
+                    ) {
+                        let subIsUtil = isUtilDir || item.lastPathComponent.lowercased().contains("utilit")
+                        for sub in subItems where sub.pathExtension.lowercased() == "app" {
+                            candidates.append((sub, subIsUtil))
+                        }
+                    }
+                }
+            }
+
+            for (item, itemIsUtil) in candidates {
                 let stdPath = item.standardizedFileURL.path
                 if stdPath == selfBundlePath { continue }
 
@@ -271,7 +389,7 @@ final class AppCatalog: ObservableObject {
 
                 let engName = item.deletingPathExtension().lastPathComponent
                 let displayName = Self.localizedAppDisplayName(for: item, fallback: engName)
-                let category = classify(url: item, englishName: engName, isUtilDir: isUtilDir)
+                let category = classify(url: item, englishName: engName, isUtilDir: itemIsUtil)
 
                 result.append(LaunchAppItem(
                     id: item.path,
@@ -279,7 +397,7 @@ final class AppCatalog: ObservableObject {
                     englishName: engName,
                     url: item,
                     category: category,
-                    isUtility: isUtilDir || category == .utilities
+                    isUtility: itemIsUtil || category == .utilities
                 ))
             }
         }
