@@ -190,57 +190,47 @@ enum AppIconRenderer {
             // 4a. Deep contact drop shadow
             ctx.saveGState()
             ctx.setShadow(
-                offset: CGSize(width: 0.6 * s, height: -3.2 * s),
-                blur: 5.4 * s,
-                color: CGColor(colorSpace: cs, components: [0.0, 0.0, 0.0, 0.74])!
+                offset: CGSize(width: 0.65 * s, height: -3.3 * s),
+                blur: 5.5 * s,
+                color: CGColor(colorSpace: cs, components: [0.0, 0.0, 0.0, 0.76])!
             )
             strokeM(strokeW, color: CGColor(colorSpace: cs, components: [0.08, 0.08, 0.09, 1.0])!)
             ctx.restoreGState()
 
-            // 4b. 3D metallic thickness extrusion underneath
+            // 4b. Crisp 3D metallic thickness extrusion underneath (matches LenSMC / SharpScaler / Glyph)
             ctx.saveGState()
-            ctx.translateBy(x: 0.42 * s, y: -1.35 * s)
-            strokeM(strokeW, color: CGColor(colorSpace: cs, components: [0.27, 0.27, 0.31, 1.0])!)
+            ctx.translateBy(x: 0.52 * s, y: -1.55 * s)
+            strokeM(strokeW, color: CGColor(colorSpace: cs, components: [0.24, 0.25, 0.29, 1.0])!)
             ctx.restoreGState()
 
-            // 4c. Seamless brushed-chrome face inside a transparency layer (zero internal intersections)
+            // 4c. Seamless 4-stop machined brushed-chrome face with crisp top-edge specular rim (zero seam/tube artifacts)
             ctx.saveGState()
             ctx.beginTransparencyLayer(in: tileRect, auxiliaryInfo: nil)
-            // Outer specular rim base (slightly brighter top edge)
             strokeM(strokeW, color: CGColor(colorSpace: cs, components: [1.0, 1.0, 1.0, 1.0])!)
             ctx.setBlendMode(.sourceIn)
             let chromeCols = [
-                CGColor(colorSpace: cs, components: [1.000, 1.000, 1.000, 1.0])!,
-                CGColor(colorSpace: cs, components: [0.895, 0.902, 0.924, 1.0])!,
-                CGColor(colorSpace: cs, components: [0.640, 0.648, 0.684, 1.0])!
+                CGColor(colorSpace: cs, components: [1.000, 1.000, 1.000, 1.0])!, // specular platinum crests
+                CGColor(colorSpace: cs, components: [0.895, 0.902, 0.922, 1.0])!, // satin aluminum upper stems
+                CGColor(colorSpace: cs, components: [0.640, 0.648, 0.688, 1.0])!, // brushed silver lower stems
+                CGColor(colorSpace: cs, components: [0.395, 0.404, 0.448, 1.0])!  // deep titanium base
             ] as CFArray
-            let chromeGrad = CGGradient(colorsSpace: cs, colors: chromeCols, locations: [0.0, 0.48, 1.0])!
+            let chromeGrad = CGGradient(colorsSpace: cs, colors: chromeCols, locations: [0.0, 0.30, 0.68, 1.0])!
             ctx.drawLinearGradient(
                 chromeGrad,
-                start: pt(26, 18, in: tileRect),
-                end: pt(38, 46, in: tileRect),
+                start: pt(30.0, 21.5, in: tileRect),
+                end: pt(34.0, 43.5, in: tileRect),
                 options: [.drawsBeforeStartLocation, .drawsAfterEndLocation]
             )
-            ctx.endTransparencyLayer()
-            ctx.restoreGState()
-
-            // 4d. Subtle recessed machined face + bright top-edge specular bevel (no seam lines!)
+            // Subtle crisp top-lip specular rim along the very top edge of every arch
+            ctx.setBlendMode(.sourceAtop)
             ctx.saveGState()
             ctx.beginTransparencyLayer(in: tileRect, auxiliaryInfo: nil)
-            strokeM(strokeW, color: CGColor(colorSpace: cs, components: [1.0, 1.0, 1.0, 1.0])!)
-            ctx.setBlendMode(.sourceIn)
-            ctx.translateBy(x: 0.0, y: -0.65 * s)
-            strokeM(strokeW * 0.80, color: CGColor(colorSpace: cs, components: [0.82, 0.83, 0.87, 0.28])!)
+            strokeM(strokeW, color: CGColor(colorSpace: cs, components: [1.0, 1.0, 1.0, 0.42])!)
+            ctx.setBlendMode(.destinationOut)
+            ctx.translateBy(x: 0.25 * s, y: -0.95 * s)
+            strokeM(strokeW, color: CGColor(colorSpace: cs, components: [0.0, 0.0, 0.0, 1.0])!)
             ctx.endTransparencyLayer()
             ctx.restoreGState()
-
-            // 4e. Soft overhead metallic ridge highlight along the upper spine of the stroke
-            ctx.saveGState()
-            ctx.beginTransparencyLayer(in: tileRect, auxiliaryInfo: nil)
-            strokeM(strokeW, color: CGColor(colorSpace: cs, components: [1.0, 1.0, 1.0, 1.0])!)
-            ctx.setBlendMode(.sourceIn)
-            ctx.translateBy(x: -0.25 * s, y: 0.95 * s)
-            strokeM(strokeW * 0.34, color: CGColor(colorSpace: cs, components: [1.0, 1.0, 1.0, 0.36])!)
             ctx.endTransparencyLayer()
             ctx.restoreGState()
 
