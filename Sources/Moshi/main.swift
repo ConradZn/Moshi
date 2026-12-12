@@ -74,6 +74,7 @@ final class LauncherAppDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
         p.isOpaque = false
         p.backgroundColor = .clear
         p.hasShadow = false
+        p.hidesOnDeactivate = false
         p.level = .floating
         p.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .transient]
         p.isMovableByWindowBackground = true
@@ -247,6 +248,7 @@ final class LauncherAppDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
         layer.add(scaleAnim, forKey: "moshiCloseScale")
         layer.add(fadeAnim, forKey: "moshiCloseFade")
         CATransaction.commit()
+        CATransaction.flush()
     }
 
     func windowDidResignKey(_ notification: Notification) {
