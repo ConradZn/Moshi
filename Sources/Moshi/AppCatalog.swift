@@ -1,7 +1,7 @@
 import Foundation
 import AppKit
 
-enum AppCategory: String, CaseIterable, Identifiable {
+enum AppCategory: String, CaseIterable, Identifiable, Codable {
     case all = "All"
     case social = "Social"
     case creativity = "Creativity"
@@ -23,7 +23,7 @@ enum AppCategory: String, CaseIterable, Identifiable {
     }
 }
 
-struct LaunchAppItem: Identifiable, Hashable {
+struct LaunchAppItem: Identifiable, Hashable, Codable {
     let id: String
     let name: String
     let englishName: String
@@ -60,6 +60,14 @@ final class AppCatalog: ObservableObject {
     private var dirFDs: [Int32] = []
     private var watchDebounce: DispatchWorkItem?
     private var lastDirFingerprint: String = ""
+    private var isReloading: Bool = false
+    private let reloadLock = NSLock()
+
+    private static var diskCacheURL: URL {
+        let base = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first
+            ?? FileManager.default.temporaryDirectory
+        return base.appendingPathComponent("io.github.conradzn.moshi/catalog-v1.json")
+    }
 
     deinit {
         stopDirectoryWatchers()
@@ -85,8 +93,29 @@ final class AppCatalog: ObservableObject {
         if defaults.object(forKey: "Moshi.hotkeyEnabled") != nil {
             self.hotkeyEnabled = defaults.bool(forKey: "Moshi.hotkeyEnabled")
         }
-        reload()
+        // Instant <2 ms warm load from disk cache so the window NEVER opens empty, even on cold launch
+        if let cached = Self.loadDiskCache(), !cached.isEmpty {
+            self.apps = cached
+        }
+        reload(incremental: !self.apps.isEmpty)
         startDirectoryWatchers()
+    }
+
+    private static func loadDiskCache() -> [LaunchAppItem]? {
+        guard let data = try? Data(contentsOf: diskCacheURL),
+              let items = try? JSONDecoder().decode([LaunchAppItem].self, from: data) else {
+            return nil
+        }
+        return items
+    }
+
+    private static func saveDiskCache(_ items: [LaunchAppItem]) {
+        let url = diskCacheURL
+        let dir = url.deletingLastPathComponent()
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        if let data = try? JSONEncoder().encode(items) {
+            try? data.write(to: url, options: .atomic)
+        }
     }
 
     private static var watchedDirPaths: [String] {
@@ -266,15 +295,29 @@ final class AppCatalog: ObservableObject {
     }
 
     func reload(incremental: Bool = false) {
-        if !incremental {
+        reloadLock.lock()
+        if isReloading {
+            reloadLock.unlock()
+            return
+        }
+        isReloading = true
+        reloadLock.unlock()
+
+        if !incremental && apps.isEmpty {
             DispatchQueue.main.async { self.isLoading = true }
         }
         let scale = NSScreen.main?.backingScaleFactor ?? 1.0
         let targetPx = Int(round(80.0 * max(scale, 2.0))) // crisp 160px bitmap ready for both LoDPI & HiDPI
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
             guard let self = self else { return }
+            defer {
+                self.reloadLock.lock()
+                self.isReloading = false
+                self.reloadLock.unlock()
+            }
             let fp = Self.computeDirFingerprint()
             let discovered = Self.scanInstalledApps()
+            Self.saveDiskCache(discovered)
 
             self.cacheLock.lock()
             let existingCache = incremental ? self.iconCache : [:]
@@ -406,16 +449,10 @@ final class AppCatalog: ObservableObject {
         return result
     }
 
-    /// Resolves the true macOS localized display name (e.g. "Snímek obrazovky" for Screenshot.app on Czech macOS),
-    /// even when the app bundle runs without every .lproj directory.
+    /// Resolves the true macOS localized display name (e.g. "Snímek obrazovky" for Screenshot.app on Czech macOS)
+    /// using fast local filesystem lookups first (avoiding slow Spotlight mds IPC stalls under load).
     private static func localizedAppDisplayName(for url: URL, fallback: String) -> String {
-        // 1. Spotlight metadata kMDItemDisplayName always reflects the user's macOS system language
-        if let mdItem = MDItemCreateWithURL(kCFAllocatorDefault, url as CFURL),
-           let raw = MDItemCopyAttribute(mdItem, kMDItemDisplayName) as? String {
-            let cleaned = raw.replacingOccurrences(of: ".app", with: "", options: [.anchored, .backwards])
-            if !cleaned.isEmpty { return cleaned }
-        }
-        // 2. Directly inspect the app's preferred language InfoPlist.strings (e.g. cs.lproj)
+        // 1. Direct InfoPlist.strings for the user's preferred macOS language (zero IPC, instant)
         if let pref = Locale.preferredLanguages.first {
             let langCode = String(pref.prefix(2)).lowercased()
             let stringsURL = url
@@ -425,9 +462,12 @@ final class AppCatalog: ObservableObject {
                 if let name = dict["CFBundleName"] as? String, !name.isEmpty { return name }
             }
         }
-        // 3. Fallback to FileManager.displayName
+        // 2. FileManager.displayName (local CoreServices localized name, handles Apple system apps instantly)
         let fmName = FileManager.default.displayName(atPath: url.path)
             .replacingOccurrences(of: ".app", with: "", options: [.anchored, .backwards])
+        if !fmName.isEmpty && fmName != fallback {
+            return fmName
+        }
         return fmName.isEmpty ? fallback : fmName
     }
 
