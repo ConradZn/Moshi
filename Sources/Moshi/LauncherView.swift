@@ -241,6 +241,13 @@ struct LauncherView: View {
 
     var body: some View {
         ZStack {
+            // Transparent 30px halo outside the rounded card dismisses Moshi cleanly when clicked
+            Color.white.opacity(0.001)
+                .contentShape(Rectangle())
+                .onTapGesture {
+                    onDismiss()
+                }
+
             // Static outer shadow layer SEPARATED from the ScrollView so scrolling never re-blurs the window shadow (60 FPS!)
             RoundedRectangle(cornerRadius: 28, style: .continuous)
                 .fill(isDark ? Color.black.opacity(0.28) : Color.white.opacity(0.22))
@@ -450,7 +457,7 @@ struct LauncherView: View {
     private var contentArea: some View {
         ScrollView(.vertical, showsIndicators: false) {
             let all = flattenedOrder
-            if all.isEmpty {
+            if all.isEmpty && !catalog.isLoading {
                 VStack(spacing: 8) {
                     Image(systemName: "magnifyingglass")
                         .font(.system(size: 30, weight: .light))
@@ -733,7 +740,9 @@ private struct CategoryPillButton: View {
                 .frame(maxWidth: .infinity)
                 .background(Capsule(style: .continuous).fill(fillColor))
                 .overlay(Capsule(style: .continuous).strokeBorder(strokeColor, lineWidth: 0.75))
+                .contentShape(Capsule(style: .continuous))
         }
         .buttonStyle(.plain)
+        .contentShape(Capsule(style: .continuous))
     }
 }

@@ -12,6 +12,7 @@ final class LauncherAppDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
     private let catalog = AppCatalog()
     private let motion = LauncherMotionState()
     private var panel: LauncherPanel?
+    private var animContainer: NSView?
     private var hostingView: NSHostingView<LauncherView>?
     private var hotKeyRef: EventHotKeyRef?
     private var eventHandlerRef: EventHandlerRef?
@@ -19,6 +20,8 @@ final class LauncherAppDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
     private var localKeyMonitor: Any?
     private var isShown: Bool = false
     private var lastHideTimestamp: CFAbsoluteTime = 0
+    private var lastHideWasDockClick: Bool = false
+    private var ignoreAutoDismissUntil: CFAbsoluteTime = 0
     private var animationToken: UInt64 = 0
     private var appNapActivity: NSObjectProtocol?
     private var wakeObserver: NSObjectProtocol?
@@ -35,7 +38,9 @@ final class LauncherAppDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
         // Accessory (LSUIElement) mode: NO running dot under the Dock icon & no menu bar icon — behaves just like native Launchpad!
         NSApp.setActivationPolicy(.accessory)
 
-        // Prevent macOS App Nap from throttling or paging out Moshi during idle/sleep (still allows normal system sleep, 0% idle CPU)
+        // Never let macOS quietly terminate or nap Moshi while working in other apps (prevents cold-start empty grid)
+        ProcessInfo.processInfo.disableAutomaticTermination("Moshi stays resident for instant Launchpad toggle")
+        ProcessInfo.processInfo.disableSuddenTermination()
         appNapActivity = ProcessInfo.processInfo.beginActivity(
             options: [.userInitiatedAllowingIdleSystemSleep, .latencyCritical],
             reason: "Keep Moshi launcher responsive on instant wake"
@@ -78,13 +83,21 @@ final class LauncherAppDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
             hideLauncher()
             return false
         }
-        // If clicking the Dock icon just dismissed the panel via click-outside/resignKey on mouseDown,
-        // keep it closed instead of immediately reopening on mouseUp.
-        if CFAbsoluteTimeGetCurrent() - lastHideTimestamp < 0.42 {
+        // If clicking the Dock icon just dismissed the panel via click-outside/resign on mouseDown,
+        // keep it closed instead of immediately bouncing back open on mouseUp.
+        let elapsed = CFAbsoluteTimeGetCurrent() - lastHideTimestamp
+        let guardWindow: CFAbsoluteTime = lastHideWasDockClick ? 0.65 : 0.25
+        if elapsed < guardWindow {
             return false
         }
         showLauncher()
         return false
+    }
+
+    func applicationDidResignActive(_ notification: Notification) {
+        guard isShown else { return }
+        if CFAbsoluteTimeGetCurrent() < ignoreAutoDismissUntil { return }
+        hideLauncher()
     }
 
     func applicationWillTerminate(_ notification: Notification) {
@@ -115,7 +128,7 @@ final class LauncherAppDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
         p.hidesOnDeactivate = false
         p.level = .floating
         p.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .transient]
-        p.isMovableByWindowBackground = true
+        p.isMovableByWindowBackground = false
         p.animationBehavior = .none
         p.delegate = self
 
@@ -143,12 +156,20 @@ final class LauncherAppDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
             }
         )
 
+        // Wrap SwiftUI's NSHostingView inside a dedicated AppKit container view so CoreAnimation
+        // open/close transforms & opacity NEVER fight with SwiftUI's internal layer updates.
+        let container = NSView(frame: NSRect(origin: .zero, size: size))
+        container.wantsLayer = true
+        container.layer?.backgroundColor = NSColor.clear.cgColor
+
         let host = NSHostingView(rootView: rootView)
-        host.wantsLayer = true
-        host.frame = NSRect(origin: .zero, size: size)
-        p.contentView = host
+        host.frame = container.bounds
+        host.autoresizingMask = [.width, .height]
+        container.addSubview(host)
+        p.contentView = container
 
         self.panel = p
+        self.animContainer = container
         self.hostingView = host
     }
 
@@ -172,6 +193,9 @@ final class LauncherAppDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
         guard let p = panel else { return }
         animationToken &+= 1
         isShown = true
+        lastHideWasDockClick = false
+        // Brief grace window so a stray resignKey/activation transition when switching from another app never immediately cancels open
+        ignoreAutoDismissUntil = CFAbsoluteTimeGetCurrent() + 0.22
 
         // Adapt dynamically to the active screen's resolution & DPI (no-op if unchanged)
         let mouse = NSEvent.mouseLocation
@@ -181,6 +205,7 @@ final class LauncherAppDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
         let winSize = NSSize(width: motion.cardWidth + 60, height: motion.cardHeight + 60)
         if p.frame.size != winSize {
             p.setContentSize(winSize)
+            animContainer?.frame = NSRect(origin: .zero, size: winSize)
             hostingView?.frame = NSRect(origin: .zero, size: winSize)
         }
 
@@ -195,13 +220,15 @@ final class LauncherAppDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
 
         p.ignoresMouseEvents = false
         p.alphaValue = 1.0
+        NSApp.unhideWithoutActivation()
         NSApp.activate(ignoringOtherApps: true)
+        p.orderFrontRegardless()
         p.makeKeyAndOrderFront(nil)
         motion.focusSearchBar()
 
-        // GPU-composited CoreAnimation spring pop + fade (0 ms SwiftUI re-layout!)
-        if let layer = hostingView?.layer {
-            let startTransform = centeredScaleTransform(scale: 0.88, dy: -16, size: winSize)
+        // GPU-composited CoreAnimation spring pop + fade on our dedicated container layer (0 ms SwiftUI re-layout!)
+        if let layer = animContainer?.layer {
+            let startTransform = centeredScaleTransform(scale: 0.90, dy: -14, size: winSize)
 
             CATransaction.begin()
             CATransaction.setDisableActions(true)
@@ -222,12 +249,11 @@ final class LauncherAppDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
             let fadeAnim = CABasicAnimation(keyPath: "opacity")
             fadeAnim.fromValue = 0.0
             fadeAnim.toValue = 1.0
-            fadeAnim.duration = 0.14
+            fadeAnim.duration = 0.13
             fadeAnim.timingFunction = CAMediaTimingFunction(name: .easeOut)
 
             layer.add(scaleAnim, forKey: "moshiOpenScale")
             layer.add(fadeAnim, forKey: "moshiOpenFade")
-            CATransaction.flush()
         }
 
         installEventMonitors()
@@ -237,34 +263,11 @@ final class LauncherAppDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
         }
     }
 
-    func hideLauncher(immediate: Bool = false) {
-        removeEventMonitors()
-        guard let p = panel else { return }
-        if !isShown && !p.isVisible { return }
-
-        isShown = false
-        lastHideTimestamp = CFAbsoluteTimeGetCurrent()
-        animationToken &+= 1
-        let token = animationToken
-        p.ignoresMouseEvents = true
-
-        guard !immediate, let layer = hostingView?.layer else {
-            hostingView?.layer?.removeAllAnimations()
-            hostingView?.layer?.opacity = 1.0
-            hostingView?.layer?.transform = CATransform3DIdentity
-            p.orderOut(nil)
-            return
-        }
-
-        let winSize = p.frame.size
-        let currentTransform = layer.presentation()?.transform ?? CATransform3DIdentity
-        let currentOpacity = layer.presentation()?.opacity ?? 1.0
-        let endTransform = centeredScaleTransform(scale: 0.90, dy: -12, size: winSize)
-
-        CATransaction.begin()
-        CATransaction.setCompletionBlock { [weak self] in
-            guard let self = self, self.animationToken == token, !self.isShown else { return }
-            p.orderOut(nil)
+    private func finishOrderOut(panel p: LauncherPanel, token: UInt64) {
+        guard self.animationToken == token, !self.isShown else { return }
+        p.orderOut(nil)
+        p.alphaValue = 1.0
+        if let layer = self.animContainer?.layer {
             CATransaction.begin()
             CATransaction.setDisableActions(true)
             layer.removeAllAnimations()
@@ -272,17 +275,41 @@ final class LauncherAppDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
             layer.transform = CATransform3DIdentity
             CATransaction.commit()
         }
+    }
 
+    func hideLauncher(immediate: Bool = false, fromDockClick: Bool = false) {
+        removeEventMonitors()
+        guard let p = panel else { return }
+        if !isShown && !p.isVisible { return }
+
+        isShown = false
+        lastHideTimestamp = CFAbsoluteTimeGetCurrent()
+        lastHideWasDockClick = fromDockClick
+        animationToken &+= 1
+        let token = animationToken
+        p.ignoresMouseEvents = true
+
+        guard !immediate, let layer = animContainer?.layer else {
+            finishOrderOut(panel: p, token: token)
+            return
+        }
+
+        let winSize = p.frame.size
+        let currentTransform = layer.presentation()?.transform ?? CATransform3DIdentity
+        let currentOpacity = layer.presentation()?.opacity ?? 1.0
+        let endTransform = centeredScaleTransform(scale: 0.91, dy: -10, size: winSize)
+
+        CATransaction.begin()
         let scaleAnim = CABasicAnimation(keyPath: "transform")
         scaleAnim.fromValue = NSValue(caTransform3D: currentTransform)
         scaleAnim.toValue = NSValue(caTransform3D: endTransform)
-        scaleAnim.duration = 0.14
+        scaleAnim.duration = 0.13
         scaleAnim.timingFunction = CAMediaTimingFunction(name: .easeIn)
 
         let fadeAnim = CABasicAnimation(keyPath: "opacity")
         fadeAnim.fromValue = currentOpacity
         fadeAnim.toValue = 0.0
-        fadeAnim.duration = 0.13
+        fadeAnim.duration = 0.12
         fadeAnim.timingFunction = CAMediaTimingFunction(name: .easeIn)
 
         layer.transform = endTransform
@@ -290,13 +317,18 @@ final class LauncherAppDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
         layer.add(scaleAnim, forKey: "moshiCloseScale")
         layer.add(fadeAnim, forKey: "moshiCloseFade")
         CATransaction.commit()
-        CATransaction.flush()
+
+        // Guaranteed deterministic orderOut timer — never relies solely on CATransaction completion block,
+        // so the floating window can NEVER get stuck visible on screen.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { [weak self] in
+            self?.finishOrderOut(panel: p, token: token)
+        }
     }
 
     func windowDidResignKey(_ notification: Notification) {
-        if isShown {
-            hideLauncher()
-        }
+        guard isShown else { return }
+        if CFAbsoluteTimeGetCurrent() < ignoreAutoDismissUntil { return }
+        hideLauncher()
     }
 
     private func launch(_ app: LaunchAppItem) {
@@ -306,10 +338,21 @@ final class LauncherAppDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
         NSWorkspace.shared.openApplication(at: app.url, configuration: config, completionHandler: nil)
     }
 
+    private func isMouseInDockArea() -> Bool {
+        let pt = NSEvent.mouseLocation
+        guard let scr = NSScreen.screens.first(where: { NSMouseInRect(pt, $0.frame, false) }) ?? NSScreen.main else {
+            return false
+        }
+        // Dock sits outside visibleFrame (bottom, left, or right edge)
+        return !NSMouseInRect(pt, scr.visibleFrame, false)
+    }
+
     private func installEventMonitors() {
         removeEventMonitors()
         clickOutsideMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
-            self?.hideLauncher()
+            guard let self = self, self.isShown else { return }
+            if CFAbsoluteTimeGetCurrent() < self.ignoreAutoDismissUntil { return }
+            self.hideLauncher(fromDockClick: self.isMouseInDockArea())
         }
         localKeyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
             if event.keyCode == 53 { // Escape
