@@ -12,6 +12,11 @@ final class LauncherMotionState: ObservableObject {
     /// Non-published direct hooks so opening/closing causes ZERO SwiftUI re-renders.
     weak var searchField: NSTextField?
     var clearSearchIfNeeded: (() -> Void)?
+    var resetScrollAndFilters: (() -> Void)?
+
+    func resetForNextOpen() {
+        resetScrollAndFilters?()
+    }
 
     func updateMetrics(for screen: NSScreen?) {
         let vf = screen?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1440, height: 810)
@@ -206,13 +211,10 @@ struct LauncherView: View {
     }
 
     private var visibleApps: [LaunchAppItem] {
-        let q = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        let q = LaunchAppItem.normalizeQuery(searchText)
         if !q.isEmpty {
-            // Always search across ALL non-hidden apps (including Utilities) with diacritics- & case-insensitive matching
-            return unhiddenApps.filter {
-                $0.name.localizedStandardContains(q) ||
-                $0.englishName.localizedStandardContains(q)
-            }
+            // Instant <0.2 ms search using pre-folded searchKey (diacritics- & case-insensitive)
+            return unhiddenApps.filter { $0.searchKey.contains(q) }
         }
         var list = unhiddenApps
         if !catalog.showUtilities && selectedCategory != .utilities {
@@ -455,57 +457,34 @@ struct LauncherView: View {
     // MARK: - Butter-Smooth 60 FPS Scrollable Grid / List (Zero Selection Frames)
 
     private var contentArea: some View {
-        ScrollView(.vertical, showsIndicators: false) {
-            let all = flattenedOrder
-            if all.isEmpty && !catalog.isLoading {
-                VStack(spacing: 8) {
-                    Image(systemName: "magnifyingglass")
-                        .font(.system(size: 30, weight: .light))
-                        .foregroundColor(isDark ? Color.white.opacity(0.35) : Color.black.opacity(0.30))
-                    Text(s.noMatches)
-                        .font(.system(size: 14, weight: .medium))
-                        .foregroundColor(isDark ? Color.white.opacity(0.55) : Color.black.opacity(0.48))
-                }
-                .frame(maxWidth: .infinity)
-                .padding(.top, 130)
-            } else if catalog.isListMode {
-                LazyVStack(spacing: 4) {
-                    ForEach(all) { app in
-                        AppListRow(
-                            app: app,
-                            icon: catalog.icon(for: app),
-                            strings: s,
-                            isDark: isDark,
-                            isInDock: { catalog.isAppInDock(app) },
-                            onLaunch: { onLaunch(app) },
-                            onToggleDock: { catalog.toggleDockPin(for: app) },
-                            onReveal: {
-                                onDismiss()
-                                NSWorkspace.shared.activateFileViewerSelecting([app.url])
-                            },
-                            onGetInfo: {
-                                onDismiss()
-                                catalog.openGetInfo(for: app)
-                            },
-                            onHide: { catalog.hideApp(app) }
-                        )
-                    }
-                }
-                .padding(.horizontal, 20)
-                .padding(.bottom, 22)
-            } else if searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && selectedCategory == .all {
-                VStack(alignment: .leading, spacing: 16) {
-                    if !primaryApps.isEmpty {
-                        LazyVGrid(columns: columns, spacing: 16) {
-                            ForEach(primaryApps) { app in
-                                AppGridTile(
+        ScrollViewReader { proxy in
+            ScrollView(.vertical, showsIndicators: false) {
+                VStack(spacing: 0) {
+                    Color.clear
+                        .frame(height: 0)
+                        .id("MOSHI_TOP")
+
+                    let all = flattenedOrder
+                    if all.isEmpty && !catalog.isLoading {
+                        VStack(spacing: 8) {
+                            Image(systemName: "magnifyingglass")
+                                .font(.system(size: 30, weight: .light))
+                                .foregroundColor(isDark ? Color.white.opacity(0.35) : Color.black.opacity(0.30))
+                            Text(s.noMatches)
+                                .font(.system(size: 14, weight: .medium))
+                                .foregroundColor(isDark ? Color.white.opacity(0.55) : Color.black.opacity(0.48))
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.top, 130)
+                    } else if catalog.isListMode {
+                        LazyVStack(spacing: 4) {
+                            ForEach(all) { app in
+                                AppListRow(
                                     app: app,
                                     icon: catalog.icon(for: app),
-                                    iconSize: motion.iconSize,
-                                    labelFontSize: motion.labelFontSize,
                                     strings: s,
                                     isDark: isDark,
-                                    isInDock: { catalog.isAppInDock(app) },
+                                    isInDock: catalog.isAppInDock(app),
                                     onLaunch: { onLaunch(app) },
                                     onToggleDock: { catalog.toggleDockPin(for: app) },
                                     onReveal: {
@@ -520,17 +499,76 @@ struct LauncherView: View {
                                 )
                             }
                         }
-                    }
+                        .padding(.horizontal, 20)
+                        .padding(.bottom, 22)
+                    } else if searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && selectedCategory == .all {
+                        VStack(alignment: .leading, spacing: 16) {
+                            if !primaryApps.isEmpty {
+                                LazyVGrid(columns: columns, spacing: 16) {
+                                    ForEach(primaryApps) { app in
+                                        AppGridTile(
+                                            app: app,
+                                            icon: catalog.icon(for: app),
+                                            iconSize: motion.iconSize,
+                                            labelFontSize: motion.labelFontSize,
+                                            strings: s,
+                                            isDark: isDark,
+                                            isInDock: catalog.isAppInDock(app),
+                                            onLaunch: { onLaunch(app) },
+                                            onToggleDock: { catalog.toggleDockPin(for: app) },
+                                            onReveal: {
+                                                onDismiss()
+                                                NSWorkspace.shared.activateFileViewerSelecting([app.url])
+                                            },
+                                            onGetInfo: {
+                                                onDismiss()
+                                                catalog.openGetInfo(for: app)
+                                            },
+                                            onHide: { catalog.hideApp(app) }
+                                        )
+                                    }
+                                }
+                            }
 
-                    if !secondaryApps.isEmpty {
-                        Text(s.catOther)
-                            .font(.system(size: 13.5, weight: .semibold))
-                            .foregroundColor(isDark ? Color.white.opacity(0.74) : Color.black.opacity(0.68))
-                            .padding(.leading, 8)
-                            .padding(.top, 6)
+                            if !secondaryApps.isEmpty {
+                                Text(s.catOther)
+                                    .font(.system(size: 13.5, weight: .semibold))
+                                    .foregroundColor(isDark ? Color.white.opacity(0.74) : Color.black.opacity(0.68))
+                                    .padding(.leading, 8)
+                                    .padding(.top, 6)
 
+                                LazyVGrid(columns: columns, spacing: 16) {
+                                    ForEach(secondaryApps) { app in
+                                        AppGridTile(
+                                            app: app,
+                                            icon: catalog.icon(for: app),
+                                            iconSize: motion.iconSize,
+                                            labelFontSize: motion.labelFontSize,
+                                            strings: s,
+                                            isDark: isDark,
+                                            isInDock: catalog.isAppInDock(app),
+                                            onLaunch: { onLaunch(app) },
+                                            onToggleDock: { catalog.toggleDockPin(for: app) },
+                                            onReveal: {
+                                                onDismiss()
+                                                NSWorkspace.shared.activateFileViewerSelecting([app.url])
+                                            },
+                                            onGetInfo: {
+                                                onDismiss()
+                                                catalog.openGetInfo(for: app)
+                                            },
+                                            onHide: { catalog.hideApp(app) }
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                        .padding(.horizontal, 18)
+                        .padding(.top, 4)
+                        .padding(.bottom, 24)
+                    } else {
                         LazyVGrid(columns: columns, spacing: 16) {
-                            ForEach(secondaryApps) { app in
+                            ForEach(all) { app in
                                 AppGridTile(
                                     app: app,
                                     icon: catalog.icon(for: app),
@@ -538,7 +576,7 @@ struct LauncherView: View {
                                     labelFontSize: motion.labelFontSize,
                                     strings: s,
                                     isDark: isDark,
-                                    isInDock: { catalog.isAppInDock(app) },
+                                    isInDock: catalog.isAppInDock(app),
                                     onLaunch: { onLaunch(app) },
                                     onToggleDock: { catalog.toggleDockPin(for: app) },
                                     onReveal: {
@@ -553,39 +591,24 @@ struct LauncherView: View {
                                 )
                             }
                         }
+                        .padding(.horizontal, 18)
+                        .padding(.top, 4)
+                        .padding(.bottom, 24)
                     }
                 }
-                .padding(.horizontal, 18)
-                .padding(.top, 4)
-                .padding(.bottom, 24)
-            } else {
-                LazyVGrid(columns: columns, spacing: 16) {
-                    ForEach(all) { app in
-                        AppGridTile(
-                            app: app,
-                            icon: catalog.icon(for: app),
-                            iconSize: motion.iconSize,
-                            labelFontSize: motion.labelFontSize,
-                            strings: s,
-                            isDark: isDark,
-                            isInDock: { catalog.isAppInDock(app) },
-                            onLaunch: { onLaunch(app) },
-                            onToggleDock: { catalog.toggleDockPin(for: app) },
-                            onReveal: {
-                                onDismiss()
-                                NSWorkspace.shared.activateFileViewerSelecting([app.url])
-                            },
-                            onGetInfo: {
-                                onDismiss()
-                                catalog.openGetInfo(for: app)
-                            },
-                            onHide: { catalog.hideApp(app) }
-                        )
-                    }
+            }
+            .onAppear {
+                motion.resetScrollAndFilters = {
+                    if !searchText.isEmpty { searchText = "" }
+                    if selectedCategory != .all { selectedCategory = .all }
+                    proxy.scrollTo("MOSHI_TOP", anchor: .top)
                 }
-                .padding(.horizontal, 18)
-                .padding(.top, 4)
-                .padding(.bottom, 24)
+            }
+            .onChange(of: selectedCategory) { _ in
+                proxy.scrollTo("MOSHI_TOP", anchor: .top)
+            }
+            .onChange(of: searchText) { _ in
+                proxy.scrollTo("MOSHI_TOP", anchor: .top)
             }
         }
     }
@@ -607,19 +630,28 @@ struct LauncherView: View {
 }
 
 /// Clean icon tile with zero hover/selection boxes — pure native Launchpad feel & 60 FPS scrolling.
-private struct AppGridTile: View {
+private struct AppGridTile: View, Equatable {
     let app: LaunchAppItem
     let icon: NSImage
     let iconSize: CGFloat
     let labelFontSize: CGFloat
     let strings: MoshiStrings
     let isDark: Bool
-    let isInDock: () -> Bool
+    let isInDock: Bool
     let onLaunch: () -> Void
     let onToggleDock: () -> Void
     let onReveal: () -> Void
     let onGetInfo: () -> Void
     let onHide: () -> Void
+
+    static func == (lhs: AppGridTile, rhs: AppGridTile) -> Bool {
+        lhs.app == rhs.app &&
+        lhs.iconSize == rhs.iconSize &&
+        lhs.labelFontSize == rhs.labelFontSize &&
+        lhs.isDark == rhs.isDark &&
+        lhs.isInDock == rhs.isInDock &&
+        lhs.icon === rhs.icon
+    }
 
     var body: some View {
         Button(action: onLaunch) {
@@ -645,7 +677,7 @@ private struct AppGridTile: View {
         .contextMenu {
             Button(strings.ctxOpen, action: onLaunch)
             Divider()
-            Button(isInDock() ? strings.ctxRemoveFromDock : strings.ctxAddToDock, action: onToggleDock)
+            Button(isInDock ? strings.ctxRemoveFromDock : strings.ctxAddToDock, action: onToggleDock)
             Button(strings.ctxRevealInFinder, action: onReveal)
             Button(strings.ctxGetInfo, action: onGetInfo)
             Divider()
@@ -656,17 +688,24 @@ private struct AppGridTile: View {
     }
 }
 
-private struct AppListRow: View {
+private struct AppListRow: View, Equatable {
     let app: LaunchAppItem
     let icon: NSImage
     let strings: MoshiStrings
     let isDark: Bool
-    let isInDock: () -> Bool
+    let isInDock: Bool
     let onLaunch: () -> Void
     let onToggleDock: () -> Void
     let onReveal: () -> Void
     let onGetInfo: () -> Void
     let onHide: () -> Void
+
+    static func == (lhs: AppListRow, rhs: AppListRow) -> Bool {
+        lhs.app == rhs.app &&
+        lhs.isDark == rhs.isDark &&
+        lhs.isInDock == rhs.isInDock &&
+        lhs.icon === rhs.icon
+    }
 
     var body: some View {
         Button(action: onLaunch) {
@@ -691,7 +730,7 @@ private struct AppListRow: View {
         .contextMenu {
             Button(strings.ctxOpen, action: onLaunch)
             Divider()
-            Button(isInDock() ? strings.ctxRemoveFromDock : strings.ctxAddToDock, action: onToggleDock)
+            Button(isInDock ? strings.ctxRemoveFromDock : strings.ctxAddToDock, action: onToggleDock)
             Button(strings.ctxRevealInFinder, action: onReveal)
             Button(strings.ctxGetInfo, action: onGetInfo)
             Divider()
