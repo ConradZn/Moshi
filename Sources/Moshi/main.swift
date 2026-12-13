@@ -224,7 +224,6 @@ final class LauncherAppDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
         NSApp.activate(ignoringOtherApps: true)
         p.orderFrontRegardless()
         p.makeKeyAndOrderFront(nil)
-        motion.focusSearchBar()
 
         // GPU-composited CoreAnimation spring pop + fade on our dedicated container layer (0 ms SwiftUI re-layout!)
         if let layer = animContainer?.layer {
@@ -256,10 +255,16 @@ final class LauncherAppDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
             layer.add(fadeAnim, forKey: "moshiOpenFade")
         }
 
+        DispatchQueue.main.async { [weak self] in
+            guard let self = self, self.isShown else { return }
+            self.motion.focusSearchBar()
+        }
+
         installEventMonitors()
-        // Run directory freshness check AFTER open animation finishes so I/O never delays first frame
+        // Run freshness & Dock pin checks AFTER open animation finishes so I/O never delays first frame
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { [weak self] in
             self?.catalog.refreshIfDirectoriesChanged()
+            self?.catalog.refreshDockCacheAsync()
         }
     }
 
@@ -275,6 +280,8 @@ final class LauncherAppDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
             layer.transform = CATransform3DIdentity
             CATransaction.commit()
         }
+        // Reset scroll to top & clear search while hidden so the NEXT open starts at top with 0 ms layout cost
+        self.motion.resetForNextOpen()
     }
 
     func hideLauncher(immediate: Bool = false, fromDockClick: Bool = false) {
