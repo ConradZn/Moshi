@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Moshi — A small floating app launcher for macOS.</title>
   <meta name="description" content="A small floating app launcher for macOS." />
-  <link rel="icon" type="image/png" href="./apple-touch-icon.png?v=7" />
-  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=7" />
+  <link rel="icon" type="image/png" href="./apple-touch-icon.png?v=9" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=9" />
   <meta name="theme-color" content="#09090A" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -695,25 +695,164 @@
       .download-card { padding: 42px 20px; }
       .light-footer { padding: 32px 18px 24px; }
     }
+  
+    /* Exact Nimvo 3-Column Sticky Header & Surface Polish (v9) */
+    :root {
+      --paper: #090909;
+      --bg: #090909;
+      --surface: #141416;
+      --surface-2: #1A1A1E;
+      --footer-bg: #090909;
+    }
+    .site-header {
+      position: sticky !important;
+      top: 0 !important;
+      z-index: 40 !important;
+      width: 100% !important;
+      max-width: none !important;
+      margin: 0 !important;
+      height: 68px !important;
+      padding: 0 !important;
+      display: block !important;
+      background: rgba(9, 9, 9, 0.94) !important;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07) !important;
+      transform: none !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+    .site-header-inner {
+      max-width: 1440px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 36px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 16px;
+    }
+    .site-header .brand {
+      justify-self: start;
+      gap: 10px;
+      font-size: 15.5px;
+      font-weight: 600;
+      letter-spacing: -0.025em;
+    }
+    .site-header .brand-icon {
+      width: 24px !important;
+      height: 24px !important;
+      border-radius: 6px !important;
+      display: block !important;
+    }
+    .site-header .nav-pill {
+      justify-self: center;
+      display: inline-flex !important;
+      align-items: center;
+      gap: 32px !important;
+      padding: 0 !important;
+      background: transparent !important;
+      border: none !important;
+      font-size: 13.5px !important;
+      font-weight: 500 !important;
+      color: rgba(242, 242, 240, 0.64) !important;
+    }
+    .site-header .nav-pill a {
+      color: rgba(242, 242, 240, 0.64);
+      transition: color 140ms ease;
+    }
+    .site-header .nav-pill a:hover {
+      color: #FFFFFF;
+    }
+    .site-header .header-actions {
+      justify-self: end;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .site-header .lang-btn {
+      height: 36px;
+      padding: 0 11px;
+      border-radius: 5.85px;
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: rgba(242, 242, 240, 0.78);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
+    }
+    .site-header .lang-btn:hover {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: rgba(255, 255, 255, 0.24);
+      color: #FFFFFF;
+    }
+    .site-header .nav-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 5.85px;
+      background: linear-gradient(to bottom, #FFFFFF 0%, #EAEAEF 100%);
+      color: #141418;
+      border: 1px solid rgba(255, 255, 255, 0.74);
+      font-family: var(--font-display);
+      font-size: 13.5px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      box-shadow: inset 0 1px 0 #FFFFFF, inset 0 -1px 0 rgba(0, 0, 0, 0.08), 0 2px 6px rgba(0, 0, 0, 0.35);
+      transition: opacity 140ms ease, border-color 140ms ease;
+      white-space: nowrap;
+    }
+    .site-header .nav-cta:hover {
+      background: linear-gradient(to bottom, #FFFFFF 0%, #F4F4F8 100%);
+      border-color: #FFFFFF;
+      color: #09090B;
+      opacity: 0.96;
+    }
+    .btn-primary {
+      filter: none !important;
+      transform: none !important;
+      transition: opacity 140ms ease, border-color 140ms ease !important;
+    }
+    .btn-primary:hover {
+      background: linear-gradient(to bottom, #FFFFFF 0%, #F4F4F8 100%) !important;
+      border-color: #FFFFFF !important;
+      color: #09090B !important;
+      filter: none !important;
+      transform: none !important;
+      opacity: 0.96 !important;
+    }
+    @media (max-width: 760px) {
+      .site-header-inner {
+        padding: 0 18px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .site-header .nav-pill { display: none !important; }
+    }
+
   </style>
 </head>
 <body>
 
   <div class="hero-backdrop">
     <header class="site-header">
-      <a class="brand" href="#">
-        <img class="brand-icon" src="./apple-touch-icon.png?v=7" alt="Moshi" />
-        <span>Moshi</span>
-      </a>
-      <div class="header-actions">
-        <nav class="nav-pill">
+      <div class="site-header-inner">
+        <a class="brand" href="#">
+          <img class="brand-icon" src="./apple-touch-icon.png?v=9" alt="Moshi" />
+          <span>Moshi</span>
+        </a>
+        <nav class="nav-pill" aria-label="Primary">
           <a href="#preview" data-i18n="navPreview">Preview</a>
-          <span class="nav-dot"></span>
           <a href="#features" data-i18n="navFeatures">Features</a>
-          <span class="nav-dot"></span>
           <a href="#faq">FAQ</a>
         </nav>
-        <button class="lang-btn" id="langBtn" title="Switch language">文A <span id="langCode">EN</span></button>
+        <div class="header-actions">
+          <button class="lang-btn" id="langBtn" title="Switch language">文A <span id="langCode">EN</span></button>
+          <a class="nav-cta" href="https://github.com/ConradZn/Moshi/releases/download/v1.0.0/Moshi-v1.0.dmg" data-i18n="navDownload">Download</a>
+        </div>
       </div>
     </header>
 
@@ -740,7 +879,7 @@
         </p>
 
         <div class="cta-row">
-          <img class="cta-app-icon" src="./apple-touch-icon.png?v=7" alt="Moshi icon" />
+          <img class="cta-app-icon" src="./apple-touch-icon.png?v=9" alt="Moshi icon" />
           <a class="btn-primary" href="https://github.com/ConradZn/Moshi/releases/download/v1.0.0/Moshi-v1.0.dmg">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></svg>
             <span data-i18n="ctaDownload">Download Moshi</span>
@@ -881,7 +1020,7 @@
       <div class="download-card">
         <h2 data-i18n="dlHeading">Get Moshi for macOS</h2>
         <div class="dl-cta-center">
-          <img class="cta-app-icon" src="./apple-touch-icon.png?v=7" alt="Moshi icon" />
+          <img class="cta-app-icon" src="./apple-touch-icon.png?v=9" alt="Moshi icon" />
           <a class="btn-primary" href="https://github.com/ConradZn/Moshi/releases/download/v1.0.0/Moshi-v1.0.dmg">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></svg>
             <span data-i18n="ctaDownload">Download Moshi</span>
@@ -905,7 +1044,7 @@
     <footer class="light-footer">
       <div class="footer-top">
         <a class="brand" href="#">
-          <img class="brand-icon" src="./apple-touch-icon.png?v=7" alt="Moshi" />
+          <img class="brand-icon" src="./apple-touch-icon.png?v=9" alt="Moshi" />
           <span>Moshi</span>
         </a>
         <a href="https://github.com/ConradZn/Moshi" target="_blank" rel="noopener" style="font-size:13.5px;font-weight:600;color:#222;">GitHub ↗</a>
@@ -934,7 +1073,7 @@
       <div class="studio-bento">
         <a class="studio-card studio-card-obsidian" href="https://conradzn.github.io/Glyph/" target="_blank" rel="noopener">
           <div class="studio-card-top">
-            <img class="studio-app-icon" src="https://conradzn.github.io/Glyph/apple-touch-icon.png?v=7" alt="Glyph" />
+            <img class="studio-app-icon" src="https://conradzn.github.io/Glyph/apple-touch-icon.png?v=9" alt="Glyph" />
             <span class="studio-tag">macOS · Icons</span>
           </div>
           <div class="studio-card-body">
@@ -945,7 +1084,7 @@
         </a>
         <a class="studio-card studio-card-ice" href="https://conradzn.github.io/Aera/" target="_blank" rel="noopener">
           <div class="studio-card-top">
-            <img class="studio-app-icon" src="https://conradzn.github.io/Aera/apple-touch-icon.png?v=7" alt="Aera" />
+            <img class="studio-app-icon" src="https://conradzn.github.io/Aera/apple-touch-icon.png?v=9" alt="Aera" />
             <span class="studio-tag">macOS · Trackpad</span>
           </div>
           <div class="studio-card-body">
@@ -956,7 +1095,7 @@
         </a>
         <a class="studio-card studio-card-amber" href="https://conradzn.github.io/LenSMC/" target="_blank" rel="noopener">
           <div class="studio-card-top">
-            <img class="studio-app-icon" src="https://conradzn.github.io/LenSMC/apple-touch-icon.png?v=8" alt="LenSMC" />
+            <img class="studio-app-icon" src="https://conradzn.github.io/LenSMC/apple-touch-icon.png?v=9" alt="LenSMC" />
             <span class="studio-tag">macOS · Lenovo</span>
           </div>
           <div class="studio-card-body">
@@ -967,7 +1106,7 @@
         </a>
         <a class="studio-card studio-card-slate" href="https://conradzn.github.io/Veil/" target="_blank" rel="noopener">
           <div class="studio-card-top">
-            <img class="studio-app-icon" src="https://conradzn.github.io/Veil/apple-touch-icon.png?v=7" alt="Veil" />
+            <img class="studio-app-icon" src="https://conradzn.github.io/Veil/apple-touch-icon.png?v=9" alt="Veil" />
             <span class="studio-tag">macOS · Menu Bar</span>
           </div>
           <div class="studio-card-body">
