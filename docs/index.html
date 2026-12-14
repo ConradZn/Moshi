@@ -330,15 +330,40 @@
     .preview-frame {
       border-radius: var(--radius-xl);
       overflow: hidden;
-      background: #131419;
+      background: radial-gradient(760px 320px at 50% 0%, rgba(217, 230, 255, 0.045), transparent 68%), #0E0F13;
       border: 1px solid var(--hairline);
       box-shadow: 0 24px 64px -24px rgba(0, 0, 0, 0.85);
-      contain: layout style paint;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: padding 160ms ease;
     }
     .preview-frame img {
       display: block;
       width: 100%;
+      max-width: 100%;
       height: auto;
+      max-height: 680px;
+      object-fit: contain;
+    }
+    .preview-frame.is-compact {
+      padding: 40px 24px;
+    }
+    .preview-frame.is-compact img {
+      width: auto;
+      max-width: min(100%, 380px);
+      max-height: 500px;
+      border-radius: 18px;
+      box-shadow: 0 28px 70px -18px rgba(0, 0, 0, 0.92), 0 0 0 1px rgba(255, 255, 255, 0.08);
+    }
+    .preview-frame.is-diagram {
+      padding: 36px 24px;
+    }
+    .preview-frame.is-diagram img {
+      width: auto;
+      max-width: min(100%, var(--shot-w, 860px));
+      max-height: 360px;
+      border-radius: 12px;
     }
 
     /* Nimvo Features Band (28px dark cards) */
@@ -1145,12 +1170,33 @@
       });
     }
 
+    function syncPreviewFrame(img) {
+      const frame = img && img.closest(".preview-frame");
+      if (!frame || !img.naturalWidth) return;
+      const w = img.naturalWidth, h = img.naturalHeight;
+      frame.classList.remove("is-compact", "is-diagram");
+      frame.style.removeProperty("--shot-w");
+      if (w <= 900 && h >= w * 0.85) {
+        frame.classList.add("is-compact");
+      } else if (w <= 960) {
+        frame.classList.add("is-diagram");
+        frame.style.setProperty("--shot-w", w + "px");
+      }
+    }
+    const _shotImg = document.getElementById("shotImg");
+    if (_shotImg) {
+      _shotImg.addEventListener("load", () => syncPreviewFrame(_shotImg));
+      if (_shotImg.complete && _shotImg.naturalWidth) syncPreviewFrame(_shotImg);
+    }
     document.querySelectorAll(".preview-tab").forEach(btn => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".preview-tab").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
         const img = document.getElementById("shotImg");
-        if (img) img.src = shots[btn.getAttribute("data-shot")];
+        if (img) {
+          img.src = shots[btn.getAttribute("data-shot")];
+          if (img.complete && img.naturalWidth) syncPreviewFrame(img);
+        }
       });
     });
 
