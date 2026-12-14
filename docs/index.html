@@ -5,35 +5,48 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Moshi — A small floating app launcher for macOS.</title>
   <meta name="description" content="A small floating app launcher for macOS." />
-  <link rel="icon" type="image/png" href="./apple-touch-icon.png?v=6" />
-  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=6" />
-  <meta name="theme-color" content="#F6F7F9" />
+  <link rel="icon" type="image/png" href="./apple-touch-icon.png?v=7" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=7" />
+  <meta name="theme-color" content="#09090A" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #F6F7F9;
-      --surface: #FFFFFF;
-      --footer-bg: #ECEEF2;
-      --ink: #111318;
-      --ink-secondary: #585D69;
-      --ink-muted: #848A96;
-      --hairline: rgba(17, 19, 24, 0.09);
-      --accent: #2563EB;
-      --accent-soft: rgba(37, 99, 235, 0.10);
-      --prism-ice: rgba(75, 168, 255, 0.28);
-      --prism-amber: rgba(240, 146, 62, 0.24);
-      --font-display: "Plus Jakarta Sans", "Albert Sans", -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
-      --font-sans: "Albert Sans", -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
-      --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --paper: #09090A;
+      --bg: #09090A;
+      --surface: #141519;
+      --surface-2: #1B1C22;
+      --footer-bg: #08090C;
+      --ink: #F2F2F0;
+      --ink-secondary: rgba(242, 242, 240, 0.62);
+      --ink-muted: rgba(242, 242, 240, 0.44);
+      --hairline: rgba(255, 255, 255, 0.11);
+      --hairline-strong: rgba(255, 255, 255, 0.22);
+      --accent: #93C5FD;
+      --accent-soft: rgba(96, 165, 250, 0.14);
+      --prism-ice: rgba(75, 168, 255, 0.15);
+      --prism-amber: rgba(240, 146, 62, 0.14);
+      --radius-btn: 7.15px;
+      --radius-md: 16px;
+      --radius-xl: 28px;
+      --font-display: "Geist", -apple-system, BlinkMacSystemFont, "SF Pro Display", ui-sans-serif, system-ui, sans-serif;
+      --font-sans: "Geist", -apple-system, BlinkMacSystemFont, "SF Pro Text", ui-sans-serif, system-ui, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+    html {
+      scroll-behavior: auto;
+      overscroll-behavior-y: none;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      color-scheme: dark;
+    }
     body {
       font-family: var(--font-sans);
-      background: var(--bg);
+      font-feature-settings: "ss01", "tnum";
+      background: var(--paper);
       color: var(--ink);
       line-height: 1.5;
       overflow-x: hidden;
@@ -41,570 +54,654 @@
     a { color: inherit; text-decoration: none; }
     code { font-family: var(--font-mono); font-size: 0.88em; }
 
+    /* Signature PLOMA PrismUI Obsidian Plate ("jako deska") atmospheric backdrop */
     .hero-backdrop {
       position: relative;
       background:
-        radial-gradient(660px 420px at 14% 2%, var(--prism-ice), transparent 66%),
-        radial-gradient(640px 420px at 86% 4%, var(--prism-amber), transparent 66%),
-        radial-gradient(480px 260px at 50% 0%, rgba(255, 255, 255, 0.85), transparent 72%),
-        var(--bg);
+        radial-gradient(860px 440px at 14% 96%, var(--prism-ice), transparent 64%),
+        radial-gradient(560px 300px at 50% 99%, rgba(220, 234, 252, 0.06), transparent 60%),
+        radial-gradient(860px 440px at 86% 96%, var(--prism-amber), transparent 64%),
+        radial-gradient(740px 340px at 50% -6%, rgba(220, 232, 255, 0.065), transparent 64%),
+        #08090C;
     }
 
+    /* Nimvo 68px Sticky Minimal Header (0 blur lag) */
     .site-header {
-      max-width: 1080px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      max-width: 1440px;
       margin: 0 auto;
-      padding: 26px 24px 16px;
+      height: 68px;
+      padding: 0 32px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 16px;
+      background: rgba(9, 9, 11, 0.88);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      transform: translate3d(0, 0, 0);
     }
     .brand {
       display: inline-flex;
       align-items: center;
       gap: 10px;
       font-family: var(--font-display);
-      font-weight: 700;
-      font-size: 18px;
+      font-weight: 600;
+      font-size: 16px;
       letter-spacing: -0.025em;
+      color: var(--ink);
     }
     .brand-icon {
-      width: 30px;
-      height: 30px;
-      border-radius: 8px;
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
       display: block;
-      box-shadow: 0 3px 10px rgba(17, 19, 24, 0.14);
     }
-    .header-actions { display: flex; align-items: center; gap: 10px; }
+    .header-actions { display: flex; align-items: center; gap: 12px; }
     .nav-pill {
       display: inline-flex;
       align-items: center;
-      gap: 16px;
-      padding: 9px 18px;
-      border-radius: 9999px;
-      background: rgba(255, 255, 255, 0.64);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border: 1px solid rgba(255, 255, 255, 0.82);
-      box-shadow: 0 2px 14px rgba(17, 19, 24, 0.045);
-      font-size: 12.5px;
-      font-weight: 600;
-      color: #3A3F4B;
+      gap: 24px;
+      padding: 0 12px;
+      background: transparent;
+      border: none;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: rgba(242, 242, 240, 0.72);
     }
-    .nav-pill a:hover { color: var(--ink); }
-    .nav-dot { width: 3px; height: 3px; border-radius: 50%; background: rgba(17, 19, 24, 0.24); }
+    .nav-pill a { transition: color 140ms ease; }
+    .nav-pill a:hover { color: #FFFFFF; }
+    .nav-dot { display: none; }
     .lang-btn {
       display: inline-flex;
       align-items: center;
-      justify-content: center;
-      gap: 5px;
+      gap: 6px;
       height: 36px;
-      padding: 0 13px;
-      border-radius: 9999px;
-      background: rgba(255, 255, 255, 0.64);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border: 1px solid rgba(255, 255, 255, 0.82);
-      box-shadow: 0 2px 14px rgba(17, 19, 24, 0.045);
-      cursor: pointer;
-      font-family: var(--font-sans);
-      font-size: 12.5px;
-      font-weight: 600;
-      color: #282C34;
-      transition: background 0.15s ease;
-    }
-    .lang-btn:hover { background: rgba(255, 255, 255, 0.94); }
-
-    .hero {
-      max-width: 920px;
-      margin: 0 auto;
-      padding: 28px 24px 56px;
-    }
-    .os-pill-wrap {
-      display: flex;
-      justify-content: center;
-      margin-bottom: 40px;
-    }
-    .os-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 9px;
-      padding: 6px 15px 6px 11px;
-      border-radius: 9999px;
-      background: rgba(255, 255, 255, 0.88);
-      border: 1px solid rgba(17, 19, 24, 0.07);
-      box-shadow: 0 6px 22px rgba(17, 19, 24, 0.055);
-      font-size: 13px;
-      font-weight: 600;
-      color: #232730;
-    }
-    .status-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #10B981;
-      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
-    }
-
-    .hero-content { max-width: 780px; margin: 0 auto; }
-    h1 {
-      font-family: var(--font-display);
-      font-size: clamp(42px, 6.8vw, 74px);
-      font-weight: 800;
-      line-height: 1.04;
-      letter-spacing: -0.042em;
+      padding: 0 12px;
+      border-radius: var(--radius-btn);
+      background: #0D0E12;
+      border: 1px solid var(--hairline-strong);
       color: var(--ink);
-      margin-bottom: 20px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 140ms ease, border-color 140ms ease;
+    }
+    .lang-btn:hover { background: #191B22; border-color: rgba(255, 255, 255, 0.36); }
+
+    /* Nimvo Centered Display Hero */
+    .hero {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 84px 28px 64px;
+      text-align: center;
+    }
+    .hero-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .hero h1 {
+      font-family: var(--font-display);
+      font-size: clamp(2.8rem, 1.5rem + 4.4vw, 5.25rem);
+      font-weight: 700;
+      line-height: 0.96;
+      letter-spacing: -0.05em;
+      color: var(--ink);
+      max-width: 920px;
+      text-wrap: balance;
     }
     .hero-accent-line {
-      background: linear-gradient(110deg, var(--ink) 0%, var(--accent) 100%);
+      display: inline-block;
+      background: linear-gradient(110deg, #FFFFFF 0%, #C8E2FF 48%, #F6BA7A 100%);
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
     }
     .hero-subtitle {
-      font-family: var(--font-display);
-      font-size: clamp(18px, 2.3vw, 22px);
-      font-weight: 600;
-      letter-spacing: -0.02em;
-      color: #2B303A;
-      margin-bottom: 14px;
+      margin-top: 22px;
+      font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.28rem);
+      font-weight: 400;
+      line-height: 1.48;
+      letter-spacing: -0.012em;
+      color: rgba(242, 242, 240, 0.68);
+      max-width: 44ch;
     }
     .hero-story {
-      font-size: 15.5px;
-      line-height: 1.62;
-      color: var(--ink-secondary);
-      max-width: 540px;
-      margin-bottom: 28px;
+      margin-top: 12px;
+      font-size: 15px;
+      line-height: 1.6;
+      color: var(--ink-muted);
+      max-width: 56ch;
     }
-    .hero-story strong {
-      display: block;
-      color: var(--ink);
-      font-weight: 600;
-      margin-top: 2px;
-    }
-
     .cta-row {
+      margin-top: 34px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
+      justify-content: center;
       gap: 12px;
-      margin-bottom: 16px;
     }
     .cta-app-icon {
-      width: 50px;
-      height: 50px;
-      border-radius: 13px;
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
       display: block;
       flex-shrink: 0;
-      box-shadow: 0 10px 24px rgba(17, 19, 24, 0.16);
-      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .cta-app-icon:hover { transform: translateY(-2px) scale(1.04); }
+    /* Nimvo Primary White-Gradient Button (7.15px radius, 44px height) */
     .btn-primary {
       display: inline-flex;
       align-items: center;
-      gap: 10px;
-      padding: 13px 24px;
-      border-radius: 14px;
-      background: linear-gradient(180deg, #1E212B 0%, #0E1015 100%);
-      color: #FFFFFF;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      font-family: var(--font-display);
-      font-size: 15.5px;
+      justify-content: center;
+      gap: 8px;
+      height: 44px;
+      padding: 0 22px;
+      border-radius: var(--radius-btn);
+      background: linear-gradient(to bottom, #FFFFFF, #EAEAEF);
+      color: #141418;
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      font-family: var(--font-sans);
+      font-size: 15px;
       font-weight: 600;
       letter-spacing: -0.01em;
-      box-shadow: 0 12px 28px rgba(14, 16, 21, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.18);
-      transition: transform 0.18s ease, box-shadow 0.18s ease;
+      box-shadow:
+        inset 0 1px 0 #FFFFFF,
+        inset 0 -1px 0 rgba(0, 0, 0, 0.08),
+        0 2px 6px rgba(0, 0, 0, 0.35),
+        0 10px 26px rgba(0, 0, 0, 0.42);
+      transition: transform 140ms ease, filter 140ms ease;
     }
-    .btn-primary:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 16px 34px rgba(14, 16, 21, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.22);
-    }
+    .btn-primary:hover { transform: translateY(-1px); filter: brightness(1.03); }
+    .btn-primary svg { width: 16px; height: 16px; }
+
+    /* Nimvo Secondary Black Outlined Button */
     .btn-secondary {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 8px;
-      padding: 13px 22px;
-      border-radius: 14px;
-      background: rgba(255, 255, 255, 0.78);
-      border: 1px solid rgba(17, 19, 24, 0.14);
-      color: var(--ink);
-      font-family: var(--font-display);
-      font-size: 15.5px;
+      height: 44px;
+      padding: 0 20px;
+      border-radius: var(--radius-btn);
+      background: #000000;
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.42);
+      font-family: var(--font-sans);
+      font-size: 15px;
       font-weight: 600;
       letter-spacing: -0.01em;
-      box-shadow: 0 4px 14px rgba(17, 19, 24, 0.04);
-      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+      transition: background-color 140ms ease, border-color 140ms ease;
     }
-    .btn-secondary:hover {
-      transform: translateY(-2px);
-      border-color: var(--accent);
-      background: #FFFFFF;
-    }
+    .btn-secondary:hover { background: #18181B; border-color: rgba(255, 255, 255, 0.72); }
 
     .meta-lines {
+      margin-top: 18px;
       display: flex;
       flex-direction: column;
-      gap: 4px;
-      font-size: 12.5px;
+      align-items: center;
+      gap: 6px;
+      font-size: 13.5px;
       color: var(--ink-muted);
     }
-    .meta-lines strong { color: #363B46; font-weight: 600; }
-    .meta-lines a { color: var(--accent); font-weight: 600; }
-    .meta-lines a:hover { text-decoration: underline; }
-    .meta-row { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
-
-    .preview-section {
-      max-width: 1080px;
-      margin: 6px auto 100px;
-      padding: 0 24px;
-    }
-    .preview-tabs {
+    .meta-row {
       display: flex;
+      flex-wrap: wrap;
+      align-items: center;
       justify-content: center;
-      gap: 8px;
-      margin-bottom: 18px;
-      flex-wrap: wrap;
+      gap: 10px;
     }
-    .preview-tab {
-      padding: 8px 18px;
-      border-radius: 9999px;
-      border: 1px solid var(--hairline);
-      background: rgba(255, 255, 255, 0.85);
-      color: var(--ink-secondary);
-      font-family: var(--font-sans);
-      font-size: 13.5px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.16s ease;
-    }
-    .preview-tab:hover { color: var(--ink); border-color: rgba(17, 19, 24, 0.22); }
-    .preview-tab.active { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
-    .preview-frame {
-      border-radius: 26px;
-      overflow: hidden;
-      background: #0F1117;
-      box-shadow: 0 28px 70px rgba(17, 19, 24, 0.13), 0 4px 18px rgba(17, 19, 24, 0.06);
-      border: 1px solid rgba(17, 19, 24, 0.08);
-      text-align: center;
-    }
-    .preview-frame img {
-      width: 100%;
-      max-height: 660px;
-      object-fit: contain;
-      height: auto;
-      display: block;
-      margin: 0 auto;
-    }
-
-    .matrix-card {
-      border-radius: 26px;
-      background:
-        radial-gradient(500px 260px at 88% 8%, rgba(8, 145, 178, 0.16), transparent 65%),
-        radial-gradient(420px 240px at 12% 92%, rgba(240, 146, 62, 0.14), transparent 65%),
-        #0D1017;
-      color: #F5F7FC;
-      padding: 28px;
-      border: 1px solid rgba(255, 255, 255, 0.10);
-      box-shadow: 0 28px 70px rgba(17, 19, 24, 0.18);
-    }
-    .matrix-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      flex-wrap: wrap;
-      margin-bottom: 22px;
-    }
-    .matrix-pill {
-      padding: 6px 13px;
-      border-radius: 9999px;
-      background: rgba(56, 189, 248, 0.14);
-      border: 1px solid rgba(56, 189, 248, 0.34);
-      color: #7DD3FC;
-      font-family: var(--font-mono);
-      font-size: 12px;
-      font-weight: 600;
-    }
-    .matrix-table-wrap { overflow-x: auto; border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.09); background: rgba(255, 255, 255, 0.03); }
-    .matrix-table { width: 100%; border-collapse: collapse; font-size: 13.5px; text-align: left; }
-    .matrix-table th, .matrix-table td { padding: 14px 16px; border-bottom: 1px solid rgba(255, 255, 255, 0.07); }
-    .matrix-table th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: #9CA6BA; background: rgba(255, 255, 255, 0.03); }
-    .matrix-table tr:last-child td { border-bottom: none; }
-    .matrix-table code { background: rgba(255, 255, 255, 0.08); padding: 2px 7px; border-radius: 6px; color: #E2E8F8; }
-    .m-ok { color: #34D399; font-weight: 600; }
-    .m-dim { color: #8A93A6; }
-
-    .features-section {
-      max-width: 1020px;
-      margin: 0 auto 108px;
-      padding: 0 24px;
-    }
-    .section-heading {
-      text-align: center;
-      font-family: var(--font-display);
-      font-size: clamp(30px, 4.2vw, 42px);
-      font-weight: 800;
-      letter-spacing: -0.035em;
-      color: var(--ink);
-      margin-bottom: 54px;
-    }
-    .features-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 42px 30px;
-    }
-    .feat-item {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 12px;
-    }
-    .feat-svg { width: 42px; height: 42px; display: block; }
-    .feat-title {
-      font-family: var(--font-display);
-      font-size: 16.5px;
-      font-weight: 600;
-      line-height: 1.32;
-      letter-spacing: -0.015em;
-      color: var(--ink);
-    }
+    .meta-row a { color: rgba(242, 242, 240, 0.78); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(255,255,255,0.22); }
+    .meta-row a:hover { color: #FFFFFF; }
     .accent-pill {
-      display: inline-block;
-      padding: 2.5px 9px;
-      border-radius: 9999px;
-      background: var(--accent-soft);
-      color: var(--accent);
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.01em;
-    }
-
-    .faq-section {
-      max-width: 1020px;
-      margin: 0 auto 108px;
-      padding: 0 24px;
-      display: grid;
-      grid-template-columns: 240px minmax(0, 1fr);
-      gap: 40px;
-      align-items: start;
-    }
-    .faq-title {
-      font-family: var(--font-display);
-      font-size: clamp(30px, 4vw, 42px);
-      font-weight: 800;
-      letter-spacing: -0.035em;
-      color: var(--ink);
-    }
-    .faq-list { border-top: 1px solid var(--hairline); }
-    .faq-item { border-bottom: 1px solid var(--hairline); }
-    .faq-q {
-      width: 100%;
-      background: none;
-      border: none;
-      padding: 20px 0;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      text-align: left;
-      cursor: pointer;
-      font-family: var(--font-display);
-      font-size: 16.5px;
-      font-weight: 600;
-      color: var(--ink);
-    }
-    .faq-sign { color: var(--accent); font-size: 22px; font-weight: 500; line-height: 1; flex-shrink: 0; }
-    .faq-a {
-      display: none;
-      padding: 0 28px 20px 0;
-      font-size: 14.5px;
-      line-height: 1.62;
-      color: var(--ink-secondary);
-    }
-    .faq-item.open .faq-a { display: block; }
-    .faq-contact {
-      display: inline-block;
-      margin-top: 20px;
-      color: var(--accent);
-      font-weight: 600;
-      font-size: 14.5px;
-    }
-    .faq-contact:hover { text-decoration: underline; }
-
-    .bottom-band {
-      position: relative;
-      background: linear-gradient(to bottom, var(--bg) 0px, var(--bg) 155px, var(--footer-bg) 155px, var(--footer-bg) 100%);
-    }
-    .download-card-wrap { padding: 0 24px; }
-    .download-card {
-      max-width: 820px;
-      margin: 0 auto 58px;
-      padding: 48px 32px 42px;
-      border-radius: 28px;
-      background: var(--surface);
-      border: 1px solid rgba(17, 19, 24, 0.05);
-      box-shadow: 0 22px 60px rgba(17, 19, 24, 0.065);
-      text-align: center;
-    }
-    .download-card h2 {
-      font-family: var(--font-display);
-      font-size: clamp(24px, 3.4vw, 32px);
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      line-height: 1.2;
-      margin-bottom: 24px;
-    }
-    .dl-cta-center {
       display: inline-flex;
       align-items: center;
-      justify-content: center;
-      gap: 12px;
-      margin-bottom: 20px;
-      flex-wrap: wrap;
+      gap: 6px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--hairline);
+      background: rgba(255, 255, 255, 0.04);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: rgba(242, 242, 240, 0.82);
+    }
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: #34D399;
     }
     .cli-pill {
+      margin-top: 14px;
       display: inline-flex;
       align-items: center;
       gap: 10px;
-      max-width: 100%;
-      padding: 9px 12px 9px 16px;
+      padding: 8px 14px;
       border-radius: 10px;
-      background: #F2F4F7;
-      border: 1px solid rgba(17, 19, 24, 0.07);
+      background: #111216;
+      border: 1px solid var(--hairline);
       font-family: var(--font-mono);
-      font-size: 12.5px;
-      color: #232730;
-      margin-bottom: 18px;
+      font-size: 12px;
+      color: rgba(242, 242, 240, 0.82);
+      max-width: 100%;
       overflow-x: auto;
     }
-    .cli-dollar, .cli-hl { color: var(--accent); font-weight: 600; }
+    .cli-dollar { color: var(--ink-muted); user-select: none; }
+    .cli-hl { color: #93C5FD; }
     .cli-copy {
-      border: none;
-      background: transparent;
-      color: var(--ink);
-      cursor: pointer;
-      font-family: var(--font-sans);
-      font-size: 12px;
-      font-weight: 600;
-      padding: 4px 8px;
+      padding: 4px 10px;
       border-radius: 6px;
-      flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid var(--hairline);
+      color: #F2F2F0;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      cursor: pointer;
     }
-    .cli-copy:hover { background: rgba(17, 19, 24, 0.08); }
-    .download-meta {
-      font-size: 12.5px;
-      color: var(--ink-muted);
+    .cli-copy:hover { background: rgba(255, 255, 255, 0.14); }
+
+    /* Preview Showcase Frame (Nimvo 28px Elevated Surface) */
+    .preview-section {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 12px 24px 84px;
+    }
+    .preview-tabs {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 14px;
+      gap: 8px;
+      margin-bottom: 18px;
     }
-    .download-meta a { color: var(--accent); font-weight: 600; }
+    .preview-tab {
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: #121318;
+      border: 1px solid var(--hairline);
+      color: var(--ink-secondary);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+    }
+    .preview-tab.active,
+    .preview-tab:hover {
+      background: #F2F2F0;
+      color: #09090A;
+      border-color: #F2F2F0;
+    }
+    .preview-frame {
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      background: #131419;
+      border: 1px solid var(--hairline);
+      box-shadow: 0 24px 64px -24px rgba(0, 0, 0, 0.85);
+      contain: layout style paint;
+    }
+    .preview-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
 
-    .light-footer { max-width: 1020px; margin: 0 auto; padding: 10px 24px 50px; }
-    .footer-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 22px; flex-wrap: wrap; }
-    .footer-mid { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-bottom: 22px; border-bottom: 1px solid rgba(17, 19, 24, 0.08); margin-bottom: 18px; flex-wrap: wrap; }
-    .footer-links { display: flex; gap: 22px; font-size: 14px; font-weight: 600; color: #2B303A; flex-wrap: wrap; }
-    .footer-links a:hover { color: var(--accent); }
-    .footer-bot { display: flex; align-items: center; justify-content: space-between; gap: 16px; font-size: 12.5px; color: var(--ink-muted); flex-wrap: wrap; }
-
-    .studio-section { background: #000000; color: #FFFFFF; padding: 66px 24px 82px; }
-    .studio-inner { max-width: 1040px; margin: 0 auto; }
-    .studio-heading { font-family: var(--font-display); font-size: 20px; font-weight: 600; letter-spacing: -0.02em; color: #E5E7EB; margin-bottom: 24px; }
-    .studio-bento { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 18px; }
-    .studio-card {
-      position: relative;
-      border-radius: 24px;
-      padding: 28px;
-      min-height: 248px;
+    /* Nimvo Features Band (28px dark cards) */
+    .features-section {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 88px 24px;
+      border-top: 1px solid var(--hairline);
+    }
+    .section-heading {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 1.25rem + 2vw, 3.2rem);
+      font-weight: 600;
+      letter-spacing: -0.035em;
+      line-height: 1.08;
+      text-align: center;
+      color: var(--ink);
+      margin-bottom: 44px;
+    }
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+    }
+    .feat-item {
+      padding: 32px 28px;
+      border-radius: var(--radius-xl);
+      background: var(--surface);
+      border: 1px solid var(--hairline);
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      overflow: hidden;
-      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      gap: 12px;
+      contain: layout style paint;
     }
-    .studio-card:hover { transform: translateY(-4px); }
-    .studio-card:nth-child(1) { grid-column: span 7; }
-    .studio-card:nth-child(2) { grid-column: span 5; }
-    .studio-card:nth-child(3) { grid-column: span 5; }
-    .studio-card:nth-child(4) { grid-column: span 7; }
-
-    .studio-card-obsidian {
-      background:
-        radial-gradient(380px 240px at 86% 88%, rgba(240, 146, 62, 0.24), transparent 65%),
-        radial-gradient(380px 240px at 14% 88%, rgba(75, 168, 255, 0.24), transparent 65%),
-        linear-gradient(150deg, #171922 0%, #0B0D12 100%);
-      border: 1px solid rgba(255, 255, 255, 0.11);
+    .feat-svg {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--hairline);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       color: #FFFFFF;
     }
-    .studio-card-ice { background: linear-gradient(155deg, #D5E8FF 0%, #E7F0FF 52%, #F6ECFF 100%); color: #111318; }
-    .studio-card-amber { background: linear-gradient(155deg, #FCE7D2 0%, #F5EFEA 55%, #E7EEF8 100%); color: #111318; }
-    .studio-card-slate {
-      background:
-        radial-gradient(380px 240px at 84% 16%, rgba(75, 168, 255, 0.22), transparent 65%),
-        radial-gradient(320px 220px at 18% 90%, rgba(240, 146, 62, 0.18), transparent 65%),
-        linear-gradient(150deg, #14171F 0%, #0A0C10 100%);
-      border: 1px solid rgba(255, 255, 255, 0.11);
-      color: #FFFFFF;
+    .feat-svg svg { width: 18px; height: 18px; }
+    .feat-title {
+      font-family: var(--font-display);
+      font-size: 19px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+    .feat-item p {
+      font-size: 15px;
+      line-height: 1.56;
+      color: var(--ink-secondary);
     }
 
-    .studio-card-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 22px; }
-    .studio-app-icon { width: 44px; height: 44px; border-radius: 12px; display: block; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28); }
-    .studio-tag { font-size: 12px; font-weight: 600; opacity: 0.62; letter-spacing: 0.02em; }
-    .studio-badge { display: inline-block; padding: 3px 10px; border-radius: 9999px; font-size: 11px; font-weight: 700; background: rgba(255, 255, 255, 0.14); color: inherit; margin-bottom: 10px; }
-    .studio-card-ice .studio-badge, .studio-card-amber .studio-badge { background: rgba(17, 19, 24, 0.09); }
-    .studio-card h3 { font-family: var(--font-display); font-size: 25px; font-weight: 700; letter-spacing: -0.025em; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
-    .studio-arrow { font-size: 18px; opacity: 0.55; transition: transform 0.2s ease, opacity 0.2s ease; }
-    .studio-card:hover .studio-arrow { transform: translate(2px, -2px); opacity: 1; }
-    .studio-card p { font-size: 14px; line-height: 1.5; max-width: 400px; opacity: 0.78; }
-
+    /* Languages Grid */
     .lang-section {
-      max-width: 960px;
+      max-width: 1040px;
       margin: 0 auto;
-      padding: 6px 24px 86px;
+      padding: 80px 24px;
+      border-top: 1px solid var(--hairline);
       text-align: center;
     }
     .lang-grid {
       display: grid;
-      grid-template-columns: repeat(8, minmax(0, 1fr));
-      gap: 28px 18px;
-      margin-top: 44px;
+      grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+      gap: 10px;
+      margin-top: 28px;
     }
     .lang-item {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 10px;
+      gap: 6px;
+      padding: 14px 10px;
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      cursor: pointer;
+      color: var(--ink-secondary);
+      transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
     }
-    .lang-flag {
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      background: #FFFFFF;
-      border: 1px solid rgba(17, 19, 24, 0.08);
-      box-shadow: 0 6px 18px rgba(17, 19, 24, 0.06);
-      display: grid;
-      place-items: center;
-      font-size: 24px;
-      line-height: 1;
+    .lang-item:hover,
+    .lang-item.active {
+      background: var(--surface-2);
+      border-color: rgba(255, 255, 255, 0.34);
+      color: #FFFFFF;
     }
-    .lang-name {
-      font-size: 12.5px;
+    .lang-flag { font-size: 22px; line-height: 1; }
+    .lang-name { font-size: 12.5px; font-weight: 500; }
+
+    /* Nimvo Hairline FAQ Accordion (768px centered) */
+    .faq-section {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 84px 24px;
+      border-top: 1px solid var(--hairline);
+    }
+    .faq-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.9rem, 1.2rem + 1.8vw, 2.75rem);
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      text-align: center;
+      margin-bottom: 36px;
+    }
+    .faq-list {
+      border-top: 1px solid var(--hairline);
+    }
+    .faq-item {
+      border-bottom: 1px solid var(--hairline);
+    }
+    .faq-q {
+      width: 100%;
+      padding: 22px 0;
+      background: transparent;
+      border: none;
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 17px;
       font-weight: 500;
+      letter-spacing: -0.015em;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      cursor: pointer;
+    }
+    .faq-sign {
+      font-family: var(--font-mono);
+      font-size: 18px;
+      color: var(--ink-muted);
+      transition: transform 160ms ease;
+    }
+    .faq-item.open .faq-sign { transform: rotate(45deg); color: #FFFFFF; }
+    .faq-a {
+      display: none;
+      padding: 0 0 22px;
+      font-size: 15.5px;
+      line-height: 1.62;
       color: var(--ink-secondary);
     }
-
-    @media (max-width: 880px) {
-      .features-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .lang-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-      .faq-section { grid-template-columns: 1fr; gap: 20px; }
-      .studio-card:nth-child(n) { grid-column: span 12; }
-      .nav-pill { display: none; }
+    .faq-item.open .faq-a { display: block; }
+    .faq-contact {
+      margin-top: 28px;
+      text-align: center;
+      font-size: 14px;
+      color: var(--ink-muted);
     }
-    @media (max-width: 520px) {
-      .features-grid { grid-template-columns: 1fr; }
+    .faq-contact a { color: #FFFFFF; text-decoration: underline; text-underline-offset: 3px; }
+
+    /* Bottom PrismUI Obsidian-Plate Band + Download Card */
+    .bottom-band {
+      background:
+        radial-gradient(820px 420px at 14% 100%, var(--prism-ice), transparent 64%),
+        radial-gradient(820px 420px at 86% 100%, var(--prism-amber), transparent 64%),
+        #08090C;
+      border-top: 1px solid var(--hairline);
+    }
+    .download-card-wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 84px 24px 64px;
+    }
+    .download-card {
+      padding: 64px 36px;
+      border-radius: var(--radius-xl);
+      background: rgba(18, 19, 24, 0.94);
+      border: 1px solid var(--hairline);
+      text-align: center;
+      contain: layout style paint;
+    }
+    .os-pill-wrap { margin-bottom: 18px; }
+    .os-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--hairline);
+      background: rgba(255, 255, 255, 0.04);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-secondary);
+    }
+    .download-card h2 {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 1.3rem + 2.2vw, 3.2rem);
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      line-height: 1.05;
+      color: var(--ink);
+    }
+    .download-card p {
+      margin: 14px auto 0;
+      max-width: 46ch;
+      font-size: 16px;
+      color: var(--ink-secondary);
+    }
+    .dl-cta-center {
+      margin-top: 28px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+    .download-meta {
+      margin-top: 16px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    /* Ecosystem ("More apps") in Nimvo 28px dark grid */
+    .studio-section {
+      background: #09090A;
+      border-top: 1px solid var(--hairline);
+      padding: 72px 24px 80px;
+    }
+    .studio-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+    }
+    .studio-heading {
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-family: var(--font-mono);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--ink-muted);
+      margin-bottom: 24px;
+    }
+    .studio-bento {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 16px;
+    }
+    .studio-card {
+      padding: 24px;
+      border-radius: 22px;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+      transition: border-color 140ms ease, transform 140ms ease, background-color 140ms ease;
+      contain: layout style paint;
+    }
+    .studio-card:hover {
+      border-color: rgba(255, 255, 255, 0.28);
+      background: var(--surface-2);
+      transform: translateY(-2px);
+    }
+    .studio-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .studio-app-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      display: block;
+    }
+    .studio-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+    .studio-card-body h3 {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin: 6px 0 6px;
+      color: var(--ink);
+    }
+    .studio-card-body p {
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--ink-secondary);
+    }
+    .studio-badge {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+    }
+    .studio-arrow { opacity: 0.55; }
+
+    /* Nimvo Footer + Massive Edge-to-Edge Wordmark */
+    .light-footer {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 40px 32px 32px;
+      border-top: 1px solid var(--hairline);
+    }
+    .footer-top,
+    .footer-mid {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .footer-top a,
+    .footer-mid a { color: var(--ink-secondary) !important; font-size: 13.5px; transition: color 140ms ease; }
+    .footer-top a:hover,
+    .footer-mid a:hover { color: #FFFFFF !important; }
+    .footer-mid { margin-top: 18px; }
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 22px;
+    }
+    .nimvo-footer-mark {
+      margin: 44px 0 28px;
+      font-family: var(--font-display);
+      font-size: clamp(3.4rem, 15.5vw, 15.5rem);
+      font-weight: 700;
+      line-height: 0.82;
+      letter-spacing: -0.07em;
+      color: var(--ink);
+      user-select: none;
+      overflow: hidden;
+    }
+    .footer-bot {
+      padding-top: 20px;
+      border-top: 1px solid var(--hairline);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+    }
+
+    @media (max-width: 760px) {
+      .site-header { padding: 0 18px; }
+      .nav-pill { display: none; }
+      .hero { padding: 54px 18px 44px; }
+      .download-card { padding: 42px 20px; }
+      .light-footer { padding: 32px 18px 24px; }
     }
   </style>
 </head>
@@ -613,7 +710,7 @@
   <div class="hero-backdrop">
     <header class="site-header">
       <a class="brand" href="#">
-        <img class="brand-icon" src="./apple-touch-icon.png?v=6" alt="Moshi" />
+        <img class="brand-icon" src="./apple-touch-icon.png?v=7" alt="Moshi" />
         <span>Moshi</span>
       </a>
       <div class="header-actions">
@@ -651,7 +748,7 @@
         </p>
 
         <div class="cta-row">
-          <img class="cta-app-icon" src="./apple-touch-icon.png?v=6" alt="Moshi icon" />
+          <img class="cta-app-icon" src="./apple-touch-icon.png?v=7" alt="Moshi icon" />
           <a class="btn-primary" href="https://github.com/ConradZn/Moshi/releases/download/v1.0.0/Moshi-v1.0.dmg">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></svg>
             <span data-i18n="ctaDownload">Download Moshi</span>
@@ -792,7 +889,7 @@
       <div class="download-card">
         <h2 data-i18n="dlHeading">Get Moshi for macOS</h2>
         <div class="dl-cta-center">
-          <img class="cta-app-icon" src="./apple-touch-icon.png?v=6" alt="Moshi icon" />
+          <img class="cta-app-icon" src="./apple-touch-icon.png?v=7" alt="Moshi icon" />
           <a class="btn-primary" href="https://github.com/ConradZn/Moshi/releases/download/v1.0.0/Moshi-v1.0.dmg">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></svg>
             <span data-i18n="ctaDownload">Download Moshi</span>
@@ -816,7 +913,7 @@
     <footer class="light-footer">
       <div class="footer-top">
         <a class="brand" href="#">
-          <img class="brand-icon" src="./apple-touch-icon.png?v=6" alt="Moshi" />
+          <img class="brand-icon" src="./apple-touch-icon.png?v=7" alt="Moshi" />
           <span>Moshi</span>
         </a>
         <a href="https://github.com/ConradZn/Moshi" target="_blank" rel="noopener" style="font-size:13.5px;font-weight:600;color:#222;">GitHub ↗</a>
@@ -831,6 +928,7 @@
           <a href="https://conradzn.github.io/Veil/">Veil</a>
         </div>
       </div>
+      <div class="nimvo-footer-mark" aria-hidden="true">Moshi</div>
       <div class="footer-bot">
         <span>© 2026 <strong>ConradZn</strong></span>
         <span data-i18n="footerNote">Made for macOS by ConradZn.</span>
@@ -844,7 +942,7 @@
       <div class="studio-bento">
         <a class="studio-card studio-card-obsidian" href="https://conradzn.github.io/Glyph/" target="_blank" rel="noopener">
           <div class="studio-card-top">
-            <img class="studio-app-icon" src="https://conradzn.github.io/Glyph/favicon.svg?v=3d5" alt="Glyph" />
+            <img class="studio-app-icon" src="https://conradzn.github.io/Glyph/apple-touch-icon.png?v=7" alt="Glyph" />
             <span class="studio-tag">macOS · Icons</span>
           </div>
           <div class="studio-card-body">
@@ -855,7 +953,7 @@
         </a>
         <a class="studio-card studio-card-ice" href="https://conradzn.github.io/Aera/" target="_blank" rel="noopener">
           <div class="studio-card-top">
-            <img class="studio-app-icon" src="https://conradzn.github.io/Aera/apple-touch-icon.png?v=6" alt="Aera" />
+            <img class="studio-app-icon" src="https://conradzn.github.io/Aera/apple-touch-icon.png?v=7" alt="Aera" />
             <span class="studio-tag">macOS · Trackpad</span>
           </div>
           <div class="studio-card-body">
@@ -866,7 +964,7 @@
         </a>
         <a class="studio-card studio-card-amber" href="https://conradzn.github.io/LenSMC/" target="_blank" rel="noopener">
           <div class="studio-card-top">
-            <img class="studio-app-icon" src="https://conradzn.github.io/LenSMC/favicon.svg?v=3d5" alt="LenSMC" />
+            <img class="studio-app-icon" src="https://conradzn.github.io/LenSMC/apple-touch-icon.png?v=7" alt="LenSMC" />
             <span class="studio-tag">macOS · Lenovo</span>
           </div>
           <div class="studio-card-body">
@@ -877,7 +975,7 @@
         </a>
         <a class="studio-card studio-card-slate" href="https://conradzn.github.io/Veil/" target="_blank" rel="noopener">
           <div class="studio-card-top">
-            <img class="studio-app-icon" src="https://conradzn.github.io/Veil/apple-touch-icon.png?v=6" alt="Veil" />
+            <img class="studio-app-icon" src="https://conradzn.github.io/Veil/apple-touch-icon.png?v=7" alt="Veil" />
             <span class="studio-tag">macOS · Menu Bar</span>
           </div>
           <div class="studio-card-body">
