@@ -4,7 +4,7 @@
   <p><strong>A lightweight, native macOS floating Applications launcher inspired by macOS 27's compact window style.</strong></p>
 
   <p>
-    <a href="https://conradzn.github.io/Moshi/"><img src="https://img.shields.io/badge/Website-PrismUI%20Page-4BA8FF?style=flat-square" alt="Website"></a>
+    <a href="https://conradzn.github.io/Moshi/"><img src="https://img.shields.io/badge/Website-Live%20Page-4BA8FF?style=flat-square" alt="Website"></a>
     <a href="https://github.com/ConradZn/Moshi/releases/latest"><img src="https://img.shields.io/badge/Download-v1.0.0-F5F7FC?style=flat-square" alt="Download"></a>
     <img src="https://img.shields.io/badge/macOS-13%E2%80%9326-39D98A?style=flat-square" alt="macOS">
     <img src="https://img.shields.io/badge/Swift-Pure%20Native-F0923E?style=flat-square" alt="Swift">
