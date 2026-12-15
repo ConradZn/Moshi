@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="assets/icon-macos.png?v=14" width="128" height="128" alt="Moshi Icon" />
+  <picture><source media="(prefers-color-scheme: dark)" srcset="assets/icon-macos-dark.png?v=15" /><img src="assets/icon-macos-light.png?v=15" width="128" height="128" alt="Moshi Icon" /></picture>
   <h1>Moshi</h1>
   <p><strong>A lightweight, native macOS floating Applications launcher inspired by macOS 27's compact window style.</strong></p>
 
