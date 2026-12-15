@@ -18,7 +18,7 @@
 
 | Dark Mode | Light Mode |
 | :---: | :---: |
-| ![Moshi Dark Mode](docs/screenshots/dark.png?v=20) | ![Moshi Light Mode](docs/screenshots/light.png?v=20) |
+| ![Moshi Dark Mode](docs/screenshots/dark.png?v=21) | ![Moshi Light Mode](docs/screenshots/light.png?v=21) |
 
 ## Features
 
