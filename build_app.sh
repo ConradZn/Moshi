@@ -17,9 +17,45 @@ swift build -c release -j 2
 
 BIN_PATH="$(swift build -c release --show-bin-path)/$APP_NAME"
 mkdir -p "$ASSETS_DIR"
-"$BIN_PATH" --render-icons "$ASSETS_DIR"
-iconutil -c icns "$ASSETS_DIR/AppIcon.iconset" -o "$ASSETS_DIR/AppIcon.icns"
-rm -rf "$ASSETS_DIR/AppIcon.iconset"
+if [ -f "$ASSETS_DIR/icon-macos.png" ]; then
+    TMP_ICON_WORK="$(mktemp -d)"
+    PADDED_ICON="$TMP_ICON_WORK/icon-padded-1024.png"
+    swift - "$ASSETS_DIR/icon-macos.png" "$PADDED_ICON" <<'SWIFT'
+import AppKit
+let src = CommandLine.arguments[1]
+let dst = CommandLine.arguments[2]
+guard let img = NSImage(contentsOfFile: src),
+      let rep = NSBitmapImageRep(
+        bitmapDataPlanes: nil, pixelsWide: 1024, pixelsHigh: 1024,
+        bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+        colorSpaceName: .calibratedRGB, bytesPerRow: 0, bitsPerPixel: 0
+      ) else { exit(1) }
+rep.size = NSSize(width: 1024, height: 1024)
+NSGraphicsContext.saveGraphicsState()
+let ctx = NSGraphicsContext(bitmapImageRep: rep)!
+NSGraphicsContext.current = ctx
+ctx.imageInterpolation = .high
+ctx.cgContext.setShadow(offset: CGSize(width: 0, height: -12), blur: 20, color: NSColor.black.withAlphaComponent(0.30).cgColor)
+img.draw(in: NSRect(x: 100, y: 100, width: 824, height: 824), from: .zero, operation: .sourceOver, fraction: 1.0)
+NSGraphicsContext.restoreGraphicsState()
+if let data = rep.representation(using: .png, properties: [:]) {
+    try? data.write(to: URL(fileURLWithPath: dst))
+}
+SWIFT
+    ICONSET="$TMP_ICON_WORK/AppIcon.iconset"
+    mkdir -p "$ICONSET"
+    for sz in 16 32 128 256 512; do
+        sips -z "$sz" "$sz" "$PADDED_ICON" --out "$ICONSET/icon_${sz}x${sz}.png" >/dev/null
+        dbl=$((sz * 2))
+        sips -z "$dbl" "$dbl" "$PADDED_ICON" --out "$ICONSET/icon_${sz}x${sz}@2x.png" >/dev/null
+    done
+    iconutil -c icns "$ICONSET" -o "$ASSETS_DIR/AppIcon.icns"
+    rm -rf "$TMP_ICON_WORK"
+elif [ ! -f "$ASSETS_DIR/AppIcon.icns" ]; then
+    "$BIN_PATH" --render-icons "$ASSETS_DIR"
+    iconutil -c icns "$ASSETS_DIR/AppIcon.iconset" -o "$ASSETS_DIR/AppIcon.icns"
+    rm -rf "$ASSETS_DIR/AppIcon.iconset"
+fi
 
 rm -rf "$APP_BUNDLE"
 mkdir -p "$APP_BUNDLE/Contents/MacOS" "$APP_BUNDLE/Contents/Resources"
