@@ -5,7 +5,7 @@ ROOT_DIR="$(cd "$(dirname "$0")" && pwd)"
 APP_NAME="Moshi"
 DISPLAY_NAME="Moshi"
 BUNDLE_ID="io.github.conradzn.moshi"
-VERSION="1.0.0"
+VERSION="1.1.0"
 
 BUILD_DIR="$ROOT_DIR/build"
 APP_BUNDLE="$BUILD_DIR/$APP_NAME.app"
@@ -93,7 +93,7 @@ cat > "$APP_BUNDLE/Contents/Info.plist" <<EOF
     <key>CFBundleShortVersionString</key>
     <string>$VERSION</string>
     <key>CFBundleVersion</key>
-    <string>1</string>
+    <string>2</string>
     <key>LSMinimumSystemVersion</key>
     <string>13.0</string>
     <key>LSUIElement</key>
@@ -116,14 +116,14 @@ EOF
 
 codesign --force --deep --sign - "$APP_BUNDLE"
 
-rm -f "$BUILD_DIR/Moshi-v1.0.zip" "$BUILD_DIR/Moshi-v1.0.dmg"
-ditto -c -k --sequesterRsrc --keepParent "$APP_BUNDLE" "$BUILD_DIR/Moshi-v1.0.zip"
+rm -f "$BUILD_DIR/Moshi-v1.1.zip" "$BUILD_DIR/Moshi-v1.1.dmg"
+ditto -c -k --sequesterRsrc --keepParent "$APP_BUNDLE" "$BUILD_DIR/Moshi-v1.1.zip"
 DMG_STAGING="/tmp/moshi_dmg_stage"
 rm -rf "$DMG_STAGING"
 mkdir -p "$DMG_STAGING"
 cp -R "$APP_BUNDLE" "$DMG_STAGING/Moshi.app"
 ln -s /Applications "$DMG_STAGING/Applications"
-hdiutil create -volname "Moshi" -srcfolder "$DMG_STAGING" -ov -format UDZO "$BUILD_DIR/Moshi-v1.0.dmg" >/dev/null
+hdiutil create -volname "Moshi" -srcfolder "$DMG_STAGING" -ov -format UDZO "$BUILD_DIR/Moshi-v1.1.dmg" >/dev/null
 rm -rf "$DMG_STAGING"
 
 echo "==> Built successfully: $APP_BUNDLE"

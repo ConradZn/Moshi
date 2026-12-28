@@ -5,7 +5,7 @@
 
   <p>
     <a href="https://conradzn.github.io/Moshi/"><img src="https://img.shields.io/badge/Website-Live%20Page-4BA8FF?style=flat-square" alt="Website"></a>
-    <a href="https://github.com/ConradZn/Moshi/releases/latest"><img src="https://img.shields.io/badge/Download-v1.0.0-F5F7FC?style=flat-square" alt="Download"></a>
+    <a href="https://github.com/ConradZn/Moshi/releases/latest"><img src="https://img.shields.io/badge/Download-v1.1.0-F5F7FC?style=flat-square" alt="Download"></a>
     <img src="https://img.shields.io/badge/macOS-13%E2%80%9326-39D98A?style=flat-square" alt="macOS">
     <img src="https://img.shields.io/badge/Swift-Pure%20Native-F0923E?style=flat-square" alt="Swift">
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-9CA6BA?style=flat-square" alt="MIT License"></a>
@@ -31,7 +31,7 @@
 
 ## Installation
 
-1. Download **`Moshi-v1.0.dmg`** from [GitHub Releases](https://github.com/ConradZn/Moshi/releases/latest).
+1. Download **`Moshi-v1.1.dmg`** from [GitHub Releases](https://github.com/ConradZn/Moshi/releases/latest).
 2. Drag **`Moshi.app`** into **`/Applications`** and pin it to your Dock.
 3. Click **`Moshi`** in the Dock (or press **`⌥ Space`**) to launch.
 
