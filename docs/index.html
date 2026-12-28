@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Moshi — A small floating app launcher for macOS</title>
   <meta name="description" content="Fast, lightweight floating app launcher for macOS. Pure SwiftUI, 60 FPS scroll, zero permissions, ~1 MB." />
-  <link rel="icon" type="image/png" href="./apple-touch-icon.png?v=16" />
-  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=16" />
+  <link rel="icon" type="image/png" href="./apple-touch-icon.png?v=17" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=17" />
   <meta name="theme-color" content="#09090B" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -23,9 +23,9 @@
       --muted: rgba(244, 244, 242, 0.56);
       --line: rgba(255, 255, 255, 0.09);
       --line-strong: rgba(255, 255, 255, 0.18);
-      --accent: #F2DDE8;
-      --accent-soft: rgba(242, 221, 232, 0.11);
-      --accent-glow: rgba(242, 221, 232, 0.24);
+      --accent: #A5AAFF;
+      --accent-soft: rgba(126, 132, 248, 0.14);
+      --accent-glow: rgba(114, 120, 245, 0.34);
       --font-sans: "Geist", -apple-system, BlinkMacSystemFont, "SF Pro Text", ui-sans-serif, system-ui, sans-serif;
       --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
       --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
@@ -66,7 +66,7 @@
     .scroll-progress-bar {
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, #D9E6FF, #E5DCFF, #F5E6DC);
+      background: linear-gradient(90deg, #5E63D8, #9EA4FF, #ECEEFF);
       transition: width 60ms linear;
     }
 
@@ -254,15 +254,17 @@
     /* Hero */
     .hero { padding: 84px 0 72px; text-align: center; }
     .hero-icon-wrap {
-      width: 78px;
-      height: 78px;
-      margin: 0 auto 24px;
-      border-radius: 20px;
-      padding: 3px;
-      background: linear-gradient(180deg, rgba(255,255,255,0.14), rgba(255,255,255,0.03));
-      box-shadow: 0 18px 40px rgba(0,0,0,0.45);
+      width: 84px;
+      height: 84px;
+      margin: 0 auto 28px;
+      border-radius: 21px;
+      padding: 1.5px;
+      background: linear-gradient(180deg, rgba(168, 174, 255, 0.34), rgba(88, 94, 224, 0.10));
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.65), 0 0 56px rgba(108, 114, 245, 0.34);
+      display: grid;
+      place-items: center;
     }
-    .hero-icon-wrap img { width: 100%; height: 100%; border-radius: 17px; display: block; }
+    .hero-icon-wrap img { width: 100%; height: 100%; border-radius: 19.5px; display: block; }
     .hero-title {
       font-size: clamp(2.4rem, 5.2vw, 3.9rem);
       font-weight: 700;
@@ -599,7 +601,7 @@
   <header class="site-header">
     <div class="header-inner">
       <a class="brand" href="#">
-        <img src="./apple-touch-icon.png?v=16" alt="Moshi" />
+        <img src="./apple-touch-icon.png?v=17" alt="Moshi" />
         <span>Moshi</span>
       </a>
       <nav class="nav-links" aria-label="Primary">
@@ -644,7 +646,7 @@
     <section class="hero">
       <div class="wrap">
         <div class="hero-icon-wrap reveal">
-          <img src="./apple-touch-icon.png?v=16" alt="Moshi icon" />
+          <img src="./apple-touch-icon.png?v=17" alt="Moshi icon" />
         </div>
         <div class="eyebrow reveal" data-delay="1" data-i18n="heroEyebrow">macOS 13 – 26 Floating Launcher</div>
         <h1 class="hero-title reveal" data-delay="2" data-i18n="heroTitle">Your apps.<br/>One click away.</h1>
@@ -777,42 +779,42 @@
         </div>
         <div class="apps-grid">
           <a class="app-card reveal" data-delay="1" href="https://conradzn.github.io/Skalea/" target="_blank" rel="noopener">
-            <img src="https://conradzn.github.io/Skalea/apple-touch-icon.png?v=4" alt="Skalea icon" loading="lazy" />
+            <img src="https://conradzn.github.io/Skalea/apple-touch-icon.png?v=6" alt="Skalea icon" loading="lazy" />
             <div class="app-card-body">
               <div class="app-card-title">Skalea</div>
               <p class="app-card-desc" data-i18n="app_Skalea">True 1:1 native fractional HiDPI scaler for macOS (0% upscaling).</p>
             </div>
           </a>
           <a class="app-card reveal" data-delay="2" href="https://conradzn.github.io/Aera/" target="_blank" rel="noopener">
-            <img src="https://conradzn.github.io/Aera/apple-touch-icon.png?v=16" alt="Aera icon" loading="lazy" />
+            <img src="https://conradzn.github.io/Aera/apple-touch-icon.png?v=17" alt="Aera icon" loading="lazy" />
             <div class="app-card-body">
               <div class="app-card-title">Aera</div>
               <p class="app-card-desc" data-i18n="app_Aera">0 ms trackpad double-tap drag release on Mac &amp; OpenCore.</p>
             </div>
           </a>
           <a class="app-card reveal" data-delay="3" href="https://conradzn.github.io/Glyph/" target="_blank" rel="noopener">
-            <img src="https://conradzn.github.io/Glyph/apple-touch-icon.png?v=16" alt="Glyph icon" loading="lazy" />
+            <img src="https://conradzn.github.io/Glyph/apple-touch-icon.png?v=17" alt="Glyph icon" loading="lazy" />
             <div class="app-card-body">
               <div class="app-card-title">Glyph</div>
               <p class="app-card-desc" data-i18n="app_Glyph">Swap app, folder, and system SSV icons in seconds.</p>
             </div>
           </a>
           <a class="app-card reveal" data-delay="1" href="https://conradzn.github.io/LenSMC/" target="_blank" rel="noopener">
-            <img src="https://conradzn.github.io/LenSMC/apple-touch-icon.png?v=16" alt="LenSMC icon" loading="lazy" />
+            <img src="https://conradzn.github.io/LenSMC/apple-touch-icon.png?v=17" alt="LenSMC icon" loading="lazy" />
             <div class="app-card-body">
               <div class="app-card-title">LenSMC</div>
               <p class="app-card-desc" data-i18n="app_LenSMC">Lenovo SMC kext &amp; app for thermals, 60% battery cap, and Fn HUDs.</p>
             </div>
           </a>
           <a class="app-card reveal" data-delay="3" href="https://conradzn.github.io/Veil/" target="_blank" rel="noopener">
-            <img src="https://conradzn.github.io/Veil/apple-touch-icon.png?v=16" alt="Veil icon" loading="lazy" />
+            <img src="https://conradzn.github.io/Veil/apple-touch-icon.png?v=17" alt="Veil icon" loading="lazy" />
             <div class="app-card-body">
               <div class="app-card-title">Veil</div>
               <p class="app-card-desc" data-i18n="app_Veil">Checkbox menu bar icon hider and true transparent menu bar.</p>
             </div>
           </a>
           <a class="app-card reveal" data-delay="1" href="https://conradzn.github.io/Lenovo-Ideapad-S540-OpenCore-EFI/" target="_blank" rel="noopener">
-            <img src="https://conradzn.github.io/Skalea/apple-touch-icon.png?v=4" alt="IdeaPad S540 EFI icon" loading="lazy" />
+            <img src="https://conradzn.github.io/Lenovo-Ideapad-S540-OpenCore-EFI/apple-touch-icon.png?v=17" alt="IdeaPad S540 EFI icon" loading="lazy" />
             <div class="app-card-body">
               <div class="app-card-title">IdeaPad S540 EFI</div>
               <p class="app-card-desc" data-i18n="app_Lenovo">OpenCore EFI for Lenovo IdeaPad S540-14IWL (Tahoe &amp; Sequoia).</p>
