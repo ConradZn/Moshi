@@ -1,727 +1,1305 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Moshi — Floating App Launcher for macOS</title>
-  <meta name="description" content="Fast, lightweight native macOS floating Applications launcher triggered anywhere with ⌥ Space." />
-  <link rel="icon" type="image/png" href="./apple-touch-icon.png?v=19" />
-  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=19" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Moshi — Floating Applications launcher for macOS</title>
+  <meta name="description" content="A lightweight, native macOS floating Applications launcher inspired by macOS 27 — auto Light &amp; Dark Mode, 60 FPS scrolling, and instant search.">
+  <link rel="canonical" href="https://conradzn.github.io/Moshi/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Moshi">
+  <meta property="og:title" content="Moshi — Floating Applications launcher for macOS">
+  <meta property="og:description" content="A lightweight, native macOS floating Applications launcher inspired by macOS 27 — auto Light &amp; Dark Mode, 60 FPS scrolling, and instant search.">
+  <meta property="og:url" content="https://conradzn.github.io/Moshi/">
+  <meta property="og:image" content="https://conradzn.github.io/Moshi/screenshots/dark.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.svg">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <style>
 
-    :root {
-      --bg: #FFFFFF;
-      --bg-subtle: #F5F5F7;
-      --ink: #1D1D1F;
-      --ink-2: #515154;
-      --ink-3: #86868B;
-      --line: rgba(0, 0, 0, 0.09);
-      --btn-bg: #1D1D1F;
-      --btn-fg: #FFFFFF;
-      --btn-hover: #000000;
-      --seg-bg: rgba(0, 0, 0, 0.055);
-      --seg-active-bg: #FFFFFF;
-      --seg-active-fg: #1D1D1F;
-      --menu-bg: rgba(255, 255, 255, 0.96);
-      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", system-ui, sans-serif;
-      --font-mono: ui-monospace, "SF Mono", Menlo, Monaco, monospace;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) {
-        --bg: #121214;
-        --bg-subtle: #1B1B1F;
-        --ink: #F5F5F7;
-        --ink-2: #A1A1A6;
-        --ink-3: #6E6E73;
-        --line: rgba(255, 255, 255, 0.10);
-        --btn-bg: #F5F5F7;
-        --btn-fg: #121214;
-        --btn-hover: #FFFFFF;
-        --seg-bg: rgba(255, 255, 255, 0.08);
-        --seg-active-bg: #2C2C30;
-        --seg-active-fg: #F5F5F7;
-        --menu-bg: rgba(28, 28, 32, 0.96);
-      }
-    }
-    :root[data-theme="dark"] {
-      --bg: #121214;
-      --bg-subtle: #1B1B1F;
-      --ink: #F5F5F7;
-      --ink-2: #A1A1A6;
-      --ink-3: #6E6E73;
-      --line: rgba(255, 255, 255, 0.10);
-      --btn-bg: #F5F5F7;
-      --btn-fg: #121214;
-      --btn-hover: #FFFFFF;
-      --seg-bg: rgba(255, 255, 255, 0.08);
-      --seg-active-bg: #2C2C30;
-      --seg-active-fg: #F5F5F7;
-      --menu-bg: rgba(28, 28, 32, 0.96);
-    }
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap');
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html {
-      -webkit-font-smoothing: antialiased;
-      text-rendering: optimizeLegibility;
-      scroll-behavior: smooth;
-    }
-    body {
-      font-family: var(--font-sans);
-      background: var(--bg);
-      color: var(--ink);
-      line-height: 1.55;
-      font-size: 15px;
-    }
-    a { color: inherit; text-decoration: none; }
-    button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
-    code {
-      font-family: var(--font-mono);
-      font-size: 0.86em;
-      background: var(--bg-subtle);
-      padding: 2px 6px;
-      border-radius: 5px;
-    }
+:root {
+  --font: "Instrument Sans", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-    /* Quiet unsticky top row (no fake SaaS navbar) */
-    .topbar {
-      max-width: 900px;
-      margin: 0 auto;
-      padding: 24px 24px 0;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 13.5px;
-      color: var(--ink-2);
-    }
-    .topbar-left {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: 600;
-      color: var(--ink);
-    }
-    .topbar-left img {
-      width: 22px; height: 22px;
-      border-radius: 5.5px;
-      display: block;
-    }
-    .topbar-right {
-      display: inline-flex;
-      align-items: center;
-      gap: 16px;
-    }
-    .topbar-right a:hover { color: var(--ink); }
-    .icon-toggle {
-      width: 28px; height: 28px;
-      border-radius: 6px;
-      display: inline-flex; align-items: center; justify-content: center;
-      color: var(--ink-2);
-      font-size: 14px;
-      transition: background 140ms ease, color 140ms ease;
-    }
-    .icon-toggle:hover { background: var(--bg-subtle); color: var(--ink); }
+  --canvas: #ffffff;
+  --ink: #0e131f;
+  --body: #364054;
+  --muted: #525d73;
+  --surface: #f2f5fa;
+  --hairline: #d9e0ec;
+  --nav-scrolled: rgba(255, 255, 255, 0.90);
+  --shot-border: rgba(15, 23, 42, 0.10);
+  --shot-shadow: 0 28px 70px -18px rgba(8, 15, 30, 0.32), 0 8px 24px -8px rgba(8, 15, 30, 0.14);
+  --bmc-yellow: #ffdd00;
 
-    .lang-wrap { position: relative; }
-    .lang-btn {
-      display: inline-flex; align-items: center; gap: 4px;
-      padding: 4px 8px; border-radius: 6px;
-      font-size: 12.5px; font-weight: 500;
-      color: var(--ink-2);
-      transition: background 140ms ease, color 140ms ease;
-    }
-    .lang-btn:hover { background: var(--bg-subtle); color: var(--ink); }
-    .lang-menu {
-      position: absolute; top: calc(100% + 6px); right: 0;
-      width: 184px; max-height: 310px; overflow-y: auto;
-      padding: 5px; border-radius: 10px;
-      background: var(--menu-bg);
-      border: 1px solid var(--line);
-      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.18);
-      display: none; z-index: 100;
-    }
-    .lang-menu.open { display: grid; gap: 1px; }
-    .lang-item {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 6px 9px; border-radius: 6px;
-      font-size: 12.5px; color: var(--ink-2); text-align: left;
-    }
-    .lang-item:hover { background: var(--bg-subtle); color: var(--ink); }
-    .lang-item.active { font-weight: 600; color: var(--ink); background: var(--bg-subtle); }
-    .lang-code { font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-3); }
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+  --content-width: 1220px;
+  --gutter: 32px;
+}
 
-    /* Open, airy Hero (no box!) */
-    .hero {
-      max-width: 720px;
-      margin: 0 auto;
-      padding: 64px 24px 44px;
-      text-align: center;
-    }
-    .app-icon {
-      width: 84px; height: 84px;
-      border-radius: 20px;
-      display: block;
-      margin: 0 auto 22px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18), 0 1px 2px rgba(0, 0, 0, 0.12);
-    }
-    h1 {
-      font-size: clamp(34px, 5vw, 48px);
-      font-weight: 700;
-      letter-spacing: -0.032em;
-      line-height: 1.09;
-      margin-bottom: 14px;
-      color: var(--ink);
-    }
-    .hero-sub {
-      font-size: 17px;
-      line-height: 1.55;
-      color: var(--ink-2);
-      max-width: 560px;
-      margin: 0 auto 28px;
-    }
-    .actions {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-    .dl-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      height: 44px;
-      padding: 0 22px;
-      border-radius: 10px;
-      background: var(--btn-bg);
-      color: var(--btn-fg);
-      font-size: 15px;
-      font-weight: 600;
-      letter-spacing: -0.01em;
-      transition: transform 140ms ease, background 140ms ease;
-    }
-    .dl-btn:hover { background: var(--btn-hover); transform: translateY(-1px); }
-    .dl-btn.btn-support {
-      background: #E11D48 !important;
-      color: #FFFFFF !important;
-    }
-    .sec-link {
-      display: inline-flex;
-      align-items: center;
-      height: 44px;
-      padding: 0 16px;
-      border-radius: 10px;
-      font-size: 14.5px;
-      font-weight: 500;
-      color: var(--ink-2);
-      border: 1px solid var(--line);
-      transition: color 140ms ease, border-color 140ms ease, background 140ms ease;
-    }
-    .sec-link:hover { color: var(--ink); background: var(--bg-subtle); }
-    .meta-line {
-      font-size: 12.5px;
-      color: var(--ink-3);
-    }
-    .meta-line a { text-decoration: underline; text-underline-offset: 2px; }
-    .meta-line a:hover { color: var(--ink-2); }
-    .dl-thanks {
-      display: none;
-      max-width: 520px;
-      margin: 16px auto 0;
-      padding: 11px 14px;
-      border-radius: 9px;
-      background: var(--bg-subtle);
-      font-size: 13px;
-      color: var(--ink-2);
-    }
-    .dl-thanks.show { display: block; }
-    .dl-thanks strong { color: var(--ink); }
+:root[data-theme="dark"] {
+  --canvas: #0b0f18;
+  --ink: #eff3fb;
+  --body: #c5cedf;
+  --muted: #9aa6bc;
+  --surface: #131a27;
+  --hairline: #252f42;
+  --nav-scrolled: rgba(11, 15, 24, 0.90);
+  --shot-border: rgba(255, 255, 255, 0.12);
+  --shot-shadow: 0 32px 80px -18px rgba(0, 0, 0, 0.65), 0 8px 24px -8px rgba(0, 0, 0, 0.45);
+}
 
-    /* Showcase: ONE clean dithered gradient plate holding the real app visual */
-    .showcase-wrap {
-      max-width: 900px;
-      margin: 0 auto 72px;
-      padding: 0 24px;
-    }
-    .seg-bar {
-      display: flex;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-    .seg-group {
-      display: inline-flex;
-      background: var(--seg-bg);
-      padding: 3px;
-      border-radius: 9px;
-      gap: 2px;
-      flex-wrap: wrap;
-    }
-    .seg-btn {
-      font-size: 12.5px;
-      font-weight: 500;
-      padding: 5px 12px;
-      border-radius: 6.5px;
-      color: var(--ink-2);
-      transition: background 120ms ease, color 120ms ease;
-    }
-    .seg-btn:hover { color: var(--ink); }
-    .seg-btn.active {
-      background: var(--seg-active-bg);
-      color: var(--seg-active-fg);
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
-    }
-    .dither-plate {
-      position: relative;
-      border-radius: 18px;
-      overflow: hidden;
-      padding: 36px 28px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      border: 1px solid var(--line);
-    }
-    .dither-canvas {
-      position: absolute;
-      inset: 0;
-      width: 100%; height: 100%;
-      image-rendering: pixelated;
-      image-rendering: crisp-edges;
-      pointer-events: none;
-    }
-    .stage-img {
-      position: relative;
-      z-index: 2;
-      max-width: 100%;
-      max-height: 520px;
-      width: auto; height: auto;
-      border-radius: 11px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(0, 0, 0, 0.08);
-      display: block;
-      transition: opacity 150ms ease;
-    }
-    .stage-img.compact { max-height: 440px; }
-    .stage-img.fading { opacity: 0; }
+*, *::before, *::after { box-sizing: border-box; }
 
-    /* Content sections — open, borderless human typography */
-    .content {
-      max-width: 760px;
-      margin: 0 auto;
-      padding: 0 24px;
-    }
-    .block {
-      padding: 44px 0;
-      border-top: 1px solid var(--line);
-    }
-    .block h2 {
-      font-size: 22px;
-      font-weight: 700;
-      letter-spacing: -0.024em;
-      margin-bottom: 10px;
-      color: var(--ink);
-    }
-    .block-lead {
-      font-size: 15.5px;
-      color: var(--ink-2);
-      margin-bottom: 28px;
-      max-width: 640px;
-    }
-    .points {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 28px 36px;
-    }
-    .point h3 {
-      font-size: 15px;
-      font-weight: 600;
-      letter-spacing: -0.012em;
-      margin-bottom: 4px;
-      color: var(--ink);
-    }
-    .point p {
-      font-size: 14px;
-      color: var(--ink-2);
-      line-height: 1.58;
-    }
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 84px;
+  -webkit-text-size-adjust: 100%;
+}
 
-    /* Simple readable Q&A (no boxes!) */
-    .qa-list {
-      display: flex;
-      flex-direction: column;
-      gap: 22px;
-    }
-    .qa-item h3 {
-      font-size: 15px;
-      font-weight: 600;
-      margin-bottom: 4px;
-      color: var(--ink);
-    }
-    .qa-item p {
-      font-size: 14.5px;
-      color: var(--ink-2);
-      line-height: 1.6;
-    }
+::view-transition { pointer-events: none; }
+::view-transition-old(root),
+::view-transition-new(root) { animation-duration: 0.3s; animation-timing-function: ease; }
 
-    /* Clean minimalist table */
-    .table-wrap { overflow-x: auto; }
-    table.clean-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13.5px;
-      text-align: left;
-    }
-    table.clean-table th {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--ink-3);
-      padding: 10px 12px 10px 0;
-      border-bottom: 1px solid var(--line);
-    }
-    table.clean-table td {
-      padding: 11px 12px 11px 0;
-      border-bottom: 1px solid var(--line);
-      color: var(--ink-2);
-    }
-    table.clean-table tr:last-child td { border-bottom: none; }
-    table.clean-table td:first-child { color: var(--ink); font-weight: 500; }
-    table.clean-table td.hl, table.clean-table th.hl { color: var(--ink); font-weight: 600; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--font);
+  font-size: 18px;
+  line-height: 1.55;
+  color: var(--body);
+  background: var(--canvas);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
 
-    /* Plain 1-line human footer */
-    footer {
-      max-width: 760px;
-      margin: 20px auto 0;
-      padding: 28px 24px 56px;
-      border-top: 1px solid var(--line);
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      font-size: 13px;
-      color: var(--ink-3);
-    }
-    .footer-nav {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 14px;
-    }
-    .footer-nav a:hover { color: var(--ink); }
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3 {
+  color: var(--ink);
+  font-weight: 600;
+  text-wrap: balance;
+}
+p { text-wrap: pretty; }
+a { color: inherit; }
 
-    @media (max-width: 680px) {
-      .hero { padding: 44px 20px 32px; }
-      .points { grid-template-columns: 1fr; gap: 22px; }
-      .dither-plate { padding: 20px 14px; }
-    }
+a:focus-visible, button:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.hero a:focus-visible, .hero button:focus-visible,
+.closing a:focus-visible, .closing button:focus-visible,
+body:not(.scrolled) nav a:focus-visible,
+body:not(.scrolled) nav button:focus-visible {
+  outline-color: #ffffff;
+}
+
+/* --- Sticky Navbar --- */
+nav {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 1000;
+  height: 78px;
+  padding: 0 max(var(--gutter), calc((100% - var(--content-width)) / 2 + var(--gutter)));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--on-brand);
+  transition: background-color 0.25s ease, color 0.25s ease, height 0.25s ease, box-shadow 0.25s ease;
+}
+
+body.scrolled nav {
+  height: 64px;
+  color: var(--ink);
+  background: var(--nav-scrolled);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 1px 0 var(--hairline);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 44px;
+  text-decoration: none;
+}
+
+.brand-icon {
+  display: block;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.22);
+}
+
+.brand-name {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+
+.nav-right {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+}
+
+.nav-link {
+  padding: 8px 0;
+  font-size: 15.5px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  opacity: 0.92;
+  transition: opacity 0.2s ease;
+}
+
+.nav-link:hover {
+  opacity: 1;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+
+/* Theme switch pill */
+.theme-toggle {
+  appearance: none;
+  position: relative;
+  width: 54px;
+  height: 30px;
+  padding: 0 7px;
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  justify-items: center;
+  flex: 0 0 auto;
+  border: 0;
+  border-radius: 15px;
+  background: var(--brand-deep);
+  color: inherit;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.theme-toggle:hover { background: var(--brand-deeper); }
+body.scrolled .theme-toggle { background: var(--surface); }
+body.scrolled .theme-toggle:hover { background: var(--hairline); }
+
+.theme-toggle::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 22px;
+  height: 22px;
+  border-radius: 11px;
+  background: #ffffff;
+  transition: transform 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+body.scrolled .theme-toggle::after { background: var(--brand); }
+:root[data-theme="dark"] .theme-toggle::after { transform: translateX(24px); }
+
+.theme-lbl {
+  position: relative;
+  z-index: 1;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  pointer-events: none;
+}
+
+:root:not([data-theme="dark"]) .theme-lbl-l,
+:root[data-theme="dark"] .theme-lbl-d { color: var(--brand-deeper); }
+:root:not([data-theme="dark"]) body.scrolled .theme-lbl-l,
+:root[data-theme="dark"] body.scrolled .theme-lbl-d { color: #ffffff; }
+
+/* --- Layout Container --- */
+.wrap {
+  width: 100%;
+  max-width: var(--content-width);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+/* --- Hero --- */
+.hero {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(165deg, var(--brand) 0%, var(--brand-grad) 100%);
+  color: var(--on-brand);
+}
+
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 75% 55% at 50% 0%, rgba(255,255,255,0.14), transparent 70%);
+  pointer-events: none;
+}
+
+.hero .wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+  padding-top: 132px;
+  padding-bottom: 0;
+  text-align: center;
+}
+
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 14px 6px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.hero-eyebrow img {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+}
+
+.hero h1 {
+  max-width: 14.5em;
+  color: inherit;
+  font-size: clamp(40px, 5.8vw, 82px);
+  line-height: 1.03;
+  letter-spacing: -0.038em;
+}
+
+.hero-sub {
+  max-width: 58ch;
+  font-size: clamp(18px, 1.8vw, 21px);
+  line-height: 1.5;
+  opacity: 0.90;
+}
+
+/* --- CTA Row --- */
+.cta-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+.cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.cta-btn, .cmd-toggle, .support-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 54px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--brand-deep);
+  color: var(--on-brand);
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.cta-btn svg, .cmd-toggle svg, .support-btn svg {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
+}
+
+.cta-btn {
+  background: #ffffff;
+  color: var(--brand-deeper);
+  box-shadow: 0 6px 20px rgba(0,0,0,0.14);
+}
+
+.cta-btn:hover {
+  background: var(--cta-hover);
+  transform: translateY(-1px);
+}
+
+.cta-btn:hover .dl-arrow { animation: dl-drop 0.68s; }
+.cta-btn:hover .dl-tray  { animation: dl-dip 0.68s ease-out; }
+
+@keyframes dl-drop {
+  0%   { transform: none; opacity: 1; animation-timing-function: ease-in; }
+  30%  { transform: translateY(6px); opacity: 0; animation-timing-function: step-end; }
+  35%  { transform: translateY(-10px); opacity: 0; animation-timing-function: ease-in; }
+  62%  { transform: translateY(2px); opacity: 1; animation-timing-function: ease-out; }
+  82%  { transform: translateY(-1px); }
+  100% { transform: none; opacity: 1; }
+}
+@keyframes dl-dip {
+  0%, 20%, 55%, 100% { transform: none; }
+  32%, 66% { transform: translateY(1.5px); }
+}
+
+.cmd-toggle:hover { background: var(--brand-deeper); }
+
+@media (hover: hover) {
+  .cmd-toggle:hover .term-cursor { animation: cursor-blink 1s step-end infinite; }
+}
+@keyframes cursor-blink { 0% { opacity: 0; } 50%, 100% { opacity: 1; } }
+
+.support-btn {
+  transition: background-color 0.4s cubic-bezier(0.22, 1, 0.36, 1), color 0.35s ease;
+}
+.support-btn:hover { background: var(--bmc-yellow); color: #111111; }
+.support-btn svg { overflow: visible; }
+.icon-coffee, .icon-heart {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: opacity 0.28s ease, transform 0.28s ease;
+}
+.icon-heart, .support-btn:hover .icon-coffee { opacity: 0; }
+.icon-heart { transform: scale(0.7) rotate(8deg); }
+.support-btn:hover .icon-coffee { transform: scale(0.7) rotate(-8deg); }
+.support-btn:hover .icon-heart {
+  opacity: 1;
+  transform: none;
+  animation: heart-pop 0.48s ease-out;
+}
+@keyframes heart-pop {
+  0% { transform: scale(0.3) rotate(-16deg); }
+  45% { transform: scale(1.28) rotate(8deg); }
+  70% { transform: scale(0.92) rotate(-3deg); }
+  100% { transform: none; }
+}
+
+/* Expandable Terminal Command Pill */
+.cmd-panel {
+  display: flex;
+  align-items: stretch;
+  max-width: min(100%, 760px);
+  max-height: 0;
+  margin-top: 0;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--brand-deeper);
+  color: var(--on-brand);
+  opacity: 0;
+  transition: opacity 0.24s ease, max-height 0.24s ease, margin-top 0.24s ease;
+}
+
+.cmd-panel.is-open {
+  max-height: 60px;
+  margin-top: 12px;
+  opacity: 1;
+}
+.cmd-panel[hidden] { display: none; }
+
+.cmd-text {
+  display: flex;
+  align-items: center;
+  height: 54px;
+  padding: 0 8px 0 20px;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  white-space: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.cmd-text::-webkit-scrollbar { display: none; }
+
+.cmd-copy {
+  appearance: none;
+  position: relative;
+  width: 54px;
+  height: 54px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  transition: background-color 0.18s ease;
+}
+.cmd-copy:hover { background: var(--brand-deep); }
+.cmd-copy svg {
+  grid-area: 1 / 1;
+  width: 18px;
+  height: 18px;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.cmd-copy .ic-check, .cmd-copy.is-copied .ic-copy { opacity: 0; transform: scale(0.84); }
+.cmd-copy.is-copied .ic-check { opacity: 1; transform: scale(1); }
+
+/* Requirements / Meta line */
+.meta-info {
+  font-size: 15px;
+  line-height: 1.7;
+  opacity: 0.92;
+}
+.release-line {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: 12px;
+}
+.release-line a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* --- Hero Window Showcase --- */
+.hero-stage {
+  position: relative;
+  width: 100%;
+  margin-top: 22px;
+  padding-bottom: 0;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+}
+
+.hero-stage.stage-single .stage-main {
+  width: min(100%, 880px);
+  border-radius: 16px 16px 0 0;
+  overflow: hidden;
+  box-shadow: 0 -4px 60px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(255,255,255,0.18);
+  animation: stage-rise 0.78s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+.hero-stage.stage-single .stage-main img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.hero-stage.stage-trio {
+  position: relative;
+  height: 426px;
+  overflow: hidden;
+}
+
+.hero-stage.stage-trio .stage-win {
+  position: absolute;
+  bottom: -14px;
+  left: 50%;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.38), 0 0 0 1px rgba(255,255,255,0.18);
+  animation: stage-rise 0.8s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+.hero-stage.stage-trio .stage-center {
+  z-index: 3;
+  width: 640px;
+  margin-left: -320px;
+  top: 12px;
+  bottom: auto;
+}
+
+.hero-stage.stage-trio .stage-left,
+.hero-stage.stage-trio .stage-right {
+  z-index: 2;
+  width: 470px;
+  top: 108px;
+  bottom: auto;
+  opacity: 0.94;
+  animation-delay: 0.1s;
+}
+
+.hero-stage.stage-trio .stage-left  { margin-left: -600px; }
+.hero-stage.stage-trio .stage-right { margin-left: 130px; }
+
+.hero-stage.stage-trio img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Theme-switched screenshots (e.g. Moshi light/dark) */
+:root:not([data-theme="dark"]) img.dark-only,
+:root[data-theme="dark"] img.light-only { display: none; }
+
+@keyframes stage-rise {
+  from { transform: translateY(64px); opacity: 0.2; }
+}
+
+/* --- Section Typography --- */
+.page-body h2, .closing h2 {
+  font-size: clamp(32px, 4.1vw, 58px);
+  line-height: 1.06;
+  letter-spacing: -0.038em;
+}
+
+/* --- Full-Bleed Tinted Bands --- */
+.band { overflow: hidden; }
+.band-1 { background: var(--band1-bg); color: var(--band1-text); }
+.band-1 h2 { color: var(--band1-ink); }
+.band-2 { background: var(--band2-bg); color: var(--band2-text); }
+.band-2 h2 { color: var(--band2-ink); }
+.band-3 { background: var(--band3-bg); color: var(--band3-text); }
+.band-3 h2 { color: var(--band3-ink); }
+
+.feature {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 64px;
+  align-items: center;
+  padding: 96px 0;
+}
+
+.feature-flip {
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+}
+
+.feature-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 540px;
+  font-size: 19px;
+}
+
+.feature-shot {
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid var(--shot-border);
+  box-shadow: var(--shot-shadow);
+  background: rgba(0, 0, 0, 0.04);
+}
+
+.feature-shot.shot-compact {
+  max-width: 390px;
+  justify-self: center;
+}
+
+.feature-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* --- Statement Band (editorial big headline + copy) --- */
+.statement {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 64px;
+  align-items: end;
+  padding: 108px 0;
+  font-size: 20px;
+}
+
+.statement h2 {
+  font-size: clamp(38px, 5.4vw, 76px);
+  line-height: 1.02;
+}
+
+/* --- Overview Grid (3-col facts or 4-col numbered steps) --- */
+.overview { color: var(--muted); }
+.overview-surface { background: var(--surface); }
+.overview .wrap { padding-top: 104px; padding-bottom: 104px; }
+
+.overview-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 44px;
+  margin: 52px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.overview-steps {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 36px;
+  counter-reset: step;
+}
+
+.overview-steps.steps-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.overview-steps > li { counter-increment: step; }
+.overview-steps > li::before {
+  content: counter(step);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  margin-bottom: 14px;
+  border-radius: 10px;
+  background: var(--step-pill-bg);
+  color: var(--link);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.overview h3 {
+  margin-bottom: 10px;
+  font-size: 21px;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+.overview strong { color: var(--ink); font-weight: 600; }
+.overview code {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: rgba(127, 140, 165, 0.14);
+  color: var(--ink);
+}
+.overview-note {
+  margin-top: 40px;
+  font-size: 16px;
+}
+.overview-note a {
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* --- Editorial Pair --- */
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 64px;
+  padding-top: 104px;
+  padding-bottom: 104px;
+  color: var(--muted);
+}
+
+.pair > section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 520px;
+}
+
+.pair h2 {
+  font-size: clamp(28px, 3vw, 38px);
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+}
+
+/* --- Interactive Drag Sandbox (Aera) --- */
+.sandbox-box {
+  margin-top: 44px;
+  padding: 28px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--hairline);
+  background: var(--canvas);
+}
+.sandbox-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+.sandbox-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.sandbox-pill {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  font-family: var(--font-mono);
+}
+.sandbox-arena {
+  position: relative;
+  height: 220px;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  border: 1.5px dashed var(--hairline);
+  overflow: hidden;
+  user-select: none;
+  touch-action: none;
+}
+.sandbox-card {
+  position: absolute;
+  top: 62px;
+  left: 36px;
+  width: 220px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: var(--brand);
+  color: var(--on-brand);
+  font-weight: 600;
+  font-size: 15px;
+  cursor: grab;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
+  transition: box-shadow 0.15s ease;
+}
+.sandbox-card.dragging {
+  cursor: grabbing;
+  box-shadow: 0 22px 46px rgba(0, 0, 0, 0.34);
+}
+.sandbox-card small {
+  display: block;
+  margin-top: 4px;
+  font-weight: 400;
+  opacity: 0.85;
+  font-size: 13px;
+}
+.sandbox-target {
+  position: absolute;
+  top: 46px;
+  right: 36px;
+  width: 230px;
+  height: 128px;
+  border-radius: 14px;
+  border: 2px dashed var(--link);
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--link);
+  opacity: 0.8;
+}
+
+/* --- Closing CTA & Footer --- */
+.closing {
+  background: linear-gradient(165deg, var(--brand) 0%, var(--brand-grad) 100%);
+  color: var(--on-brand);
+}
+.closing h2 { color: inherit; }
+.closing .wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+  padding-top: 104px;
+  padding-bottom: 104px;
+  text-align: center;
+}
+.closing-trust {
+  font-size: 15px;
+  opacity: 0.9;
+}
+
+footer {
+  background: var(--canvas);
+  border-top: 1px solid var(--hairline);
+}
+
+.footer-meta {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 22px 48px;
+  padding-top: 38px;
+  padding-bottom: 46px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.footer-links {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  font-size: 15px;
+}
+
+.footer-links a {
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+.footer-links a:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.footer-links a[aria-current="page"] {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.footer-suite-label {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.footer-note { max-width: 68ch; }
+.footer-copy { white-space: nowrap; }
+.footer-copy a { text-decoration: none; }
+.footer-copy a:hover { color: var(--ink); text-decoration: underline; }
+
+/* --- Responsive --- */
+@media (max-width: 1060px) {
+  .feature, .feature-flip { gap: 44px; padding: 76px 0; }
+  .hero-stage.stage-trio { height: 390px; }
+  .hero-stage.stage-trio .stage-center { width: 520px; margin-left: -260px; }
+  .hero-stage.stage-trio .stage-left,
+  .hero-stage.stage-trio .stage-right { width: 380px; top: 96px; }
+  .hero-stage.stage-trio .stage-left  { margin-left: -490px; }
+  .hero-stage.stage-trio .stage-right { margin-left: 110px; }
+}
+
+@media (max-width: 880px) {
+  .feature, .feature-flip {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
+    padding: 68px 0;
+  }
+  .feature-copy { max-width: none; }
+  .feature-shot { order: 2; }
+  .statement, .pair {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+    padding-top: 72px;
+    padding-bottom: 72px;
+  }
+  .overview .wrap { padding-top: 72px; padding-bottom: 72px; }
+  .overview-grid { grid-template-columns: minmax(0, 1fr); gap: 30px; margin-top: 36px; }
+  .overview-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .overview-steps.steps-3 { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 720px) {
+  :root { --gutter: 20px; }
+  nav { height: 68px; }
+  body.scrolled nav { height: 60px; }
+  .nav-right { gap: 16px; }
+  .nav-link.hide-sm { display: none; }
+  .hero .wrap { padding-top: 100px; gap: 22px; }
+  .cta-row { width: 100%; flex-direction: column; align-items: stretch; }
+  .hero-stage.stage-trio { height: 270px; }
+  .hero-stage.stage-trio .stage-center { width: 92%; left: 4%; margin-left: 0; top: 8px; }
+  .hero-stage.stage-trio .stage-left,
+  .hero-stage.stage-trio .stage-right { display: none; }
+  .overview-steps { grid-template-columns: minmax(0, 1fr); }
+  .footer-meta { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .sandbox-target { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+
+:root {
+  --brand: #0E7A56;
+  --brand-grad: #085B40;
+  --brand-deep: #095B40;
+  --brand-deeper: #053F2B;
+  --on-brand: #ffffff;
+  --cta-hover: #E2F9EF;
+  --link: #0B7451;
+  --focus: #34D399;
+  --step-pill-bg: #DBF5EA;
+
+  --band1-bg: #D9F5E8;
+  --band1-ink: #07291D;
+  --band1-text: #235340;
+
+  --band2-bg: #0D241C;
+  --band2-ink: #E9FFF5;
+  --band2-text: #A6D6C2;
+
+  --band3-bg: #FCE0C6;
+  --band3-ink: #331B06;
+  --band3-text: #633B17;
+}
+:root[data-theme="dark"] {
+  --link: #5EE8B0;
+  --step-pill-bg: #0F3124;
+  --band1-bg: #0E2A1F;
+  --band1-ink: #E6FFF4;
+  --band1-text: #A4D9C1;
+  --band3-bg: #3A2310;
+  --band3-ink: #FCD3AC;
+  --band3-text: #DFBA98;
+}
 
   </style>
 </head>
-<body>
-  <header class="topbar">
-    <a class="topbar-left" href="#">
-      <img src="./apple-touch-icon.png?v=19" alt="Moshi" />
-      <span>Moshi</span>
+<body class="page-body" data-repo="Moshi">
+  <nav aria-label="Primary">
+    <a class="brand" href="#top">
+      <img class="brand-icon" src="apple-touch-icon.png" alt="Moshi icon">
+      <span class="brand-name">Moshi</span>
     </a>
-    <div class="topbar-right">
-      <a href="https://github.com/ConradZn/Moshi" target="_blank" rel="noopener">GitHub</a>
-      <a href="https://github.com/ConradZn/Moshi/releases" target="_blank" rel="noopener" data-i18n="ftReleases">Releases</a>
-      <button class="icon-toggle" id="themeBtn" type="button" aria-label="Toggle theme">☾</button>
-      <div class="lang-wrap" id="langWrap">
-        <button class="lang-btn" id="langBtn" type="button" aria-haspopup="listbox" aria-expanded="false">
-          <span id="langCode">EN</span> ▾
-        </button>
-        <div class="lang-menu" id="langMenu" role="listbox">
-<button class="lang-item" type="button" data-set-lang="en"><span>English</span><span class="lang-code">EN</span></button>
-          <button class="lang-item" type="button" data-set-lang="cs"><span>Čeština</span><span class="lang-code">CS</span></button>
-          <button class="lang-item" type="button" data-set-lang="sk"><span>Slovenčina</span><span class="lang-code">SK</span></button>
-          <button class="lang-item" type="button" data-set-lang="de"><span>Deutsch</span><span class="lang-code">DE</span></button>
-          <button class="lang-item" type="button" data-set-lang="fr"><span>Français</span><span class="lang-code">FR</span></button>
-          <button class="lang-item" type="button" data-set-lang="es"><span>Español</span><span class="lang-code">ES</span></button>
-          <button class="lang-item" type="button" data-set-lang="it"><span>Italiano</span><span class="lang-code">IT</span></button>
-          <button class="lang-item" type="button" data-set-lang="pl"><span>Polski</span><span class="lang-code">PL</span></button>
-          <button class="lang-item" type="button" data-set-lang="pt"><span>Português</span><span class="lang-code">PT</span></button>
-          <button class="lang-item" type="button" data-set-lang="nl"><span>Nederlands</span><span class="lang-code">NL</span></button>
-          <button class="lang-item" type="button" data-set-lang="sv"><span>Svenska</span><span class="lang-code">SV</span></button>
-          <button class="lang-item" type="button" data-set-lang="tr"><span>Türkçe</span><span class="lang-code">TR</span></button>
-          <button class="lang-item" type="button" data-set-lang="uk"><span>Українська</span><span class="lang-code">UK</span></button>
-          <button class="lang-item" type="button" data-set-lang="ja"><span>日本語</span><span class="lang-code">JA</span></button>
-          <button class="lang-item" type="button" data-set-lang="ko"><span>한국어</span><span class="lang-code">KO</span></button>
-          <button class="lang-item" type="button" data-set-lang="zh"><span>中文</span><span class="lang-code">ZH</span></button>
-        </div>
-      </div>
+    <div class="nav-right">
+      <a class="nav-link hide-sm" href="#highlights">Features</a>
+      <a class="nav-link hide-sm" href="#install">Install</a>
+      <a class="nav-link" href="https://github.com/ConradZn/Moshi" target="_blank" rel="noopener">GitHub</a>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle Light and Dark theme">
+        <span class="theme-lbl theme-lbl-l" aria-hidden="true">L</span>
+        <span class="theme-lbl theme-lbl-d" aria-hidden="true">D</span>
+      </button>
     </div>
-  </header>
+  </nav>
 
-  <main>
-    <section class="hero">
-      <img class="app-icon" src="./apple-touch-icon.png?v=19" alt="Moshi icon" />
-      <h1 data-i18n="heroTitle">A simple floating app launcher.</h1>
-      <p class="hero-sub" data-i18n="heroSub">Open your applications in a compact floating window from the Dock or with ⌥ Space.</p>
-      <div class="actions">
-        <a class="dl-btn" data-dl-btn="hero" href="https://github.com/ConradZn/Moshi/releases/download/v1.1.0/Moshi-v1.1.dmg" target="_blank" rel="noopener">
-          <span data-i18n="ctaPrimary">Download Moshi</span>
-        </a>
+  <main id="top">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="wrap">
+        <span class="hero-eyebrow">
+          <img src="apple-touch-icon.png" alt="" aria-hidden="true">
+          <span>macOS 13–26 · Pure SwiftUI + AppKit (~1 MB)</span>
+        </span>
+        <h1 id="hero-title">Your Applications, in one effortless floating window</h1>
+        <p class="hero-sub">A silky 60 FPS native macOS launcher inspired by macOS 27’s compact window style — with automatic Light &amp; Dark Mode, instant categories, and zero background clutter.</p>
         
-        <a class="sec-link" href="https://github.com/ConradZn/Moshi" target="_blank" rel="noopener">GitHub</a>
+      <div class="cta-container">
+        <div class="cta-row">
+          <a class="cta-btn" href="https://github.com/ConradZn/Moshi/releases/latest" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <g class="dl-arrow"><path d="M12 4v11"/><path d="m7.5 11.5 4.5 4.5 4.5-4.5"/></g>
+  <path class="dl-tray" d="M4.5 17.5v1.25A1.75 1.75 0 0 0 6.25 20.5h11.5a1.75 1.75 0 0 0 1.75-1.75V17.5"/>
+</svg>
+            <span>Download Moshi</span>
+          </a>
+          <button class="cmd-toggle" type="button" data-cmd-toggle aria-expanded="false" aria-controls="cmdPanel-hero">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d="m5.5 7.5 5 4.5-5 4.5"/>
+  <path class="term-cursor" d="M12.5 16.5h6"/>
+</svg>
+            <span>Build from source</span>
+          </button>
+          <a class="support-btn" href="https://buymeacoffee.com/ieu8wenfjg" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <g class="icon-coffee">
+    <path d="M5 10h11v4.5a4.5 4.5 0 0 1-4.5 4.5h-2A4.5 4.5 0 0 1 5 14.5V10Z"/>
+    <path d="M16 11h1.5a2.5 2.5 0 0 1 0 5H16"/>
+    <path d="M8.5 5.5v1.8M12 4.5v2.8"/>
+  </g>
+  <path class="icon-heart" fill="currentColor" stroke="none" d="M12 20.2s-7.4-4.7-7.4-10.1A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.4 2.9c0 5.4-7.4 10.1-7.4 10.1Z"/>
+</svg>
+            <span>Support</span>
+          </a>
+        </div>
+        <div class="cmd-panel" id="cmdPanel-hero" hidden>
+          <code class="cmd-text">git clone https://github.com/ConradZn/Moshi.git &amp;&amp; cd Moshi &amp;&amp; ./build_app.sh</code>
+          <button class="cmd-copy" type="button" data-copy-text="git clone https://github.com/ConradZn/Moshi.git &amp;&amp; cd Moshi &amp;&amp; ./build_app.sh" aria-label="Copy command">
+            <svg class="ic-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+  <path d="M9 9.5A1.5 1.5 0 0 1 10.5 8h7A1.5 1.5 0 0 1 19 9.5v9a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 9 18.5v-9Z"/>
+  <path d="M15 8V6.5A1.5 1.5 0 0 0 13.5 5h-7A1.5 1.5 0 0 0 5 6.5v9A1.5 1.5 0 0 0 6.5 17H9"/>
+</svg>
+<svg class="ic-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d="M5.5 12.5 10 17l8.5-8.5"/>
+</svg>
+          </button>
+        </div>
       </div>
-      <div class="meta-line">v1.1.0 · macOS 13–26 · ~1 MB · ⌥ Space · MIT · <a href="https://github.com/ConradZn/Moshi/releases/download/v1.1.0/Moshi-v1.1.zip">Moshi-v1.1.zip</a></div>
-      <div class="dl-thanks" data-dl-thanks data-i18n="dlThanks"><strong>Thank you for downloading!</strong> Free and open-source — built with care for macOS. If it makes your Mac better, you can buy me a coffee.</div>
+        <div class="meta-info">
+          <p>Free and open source (MIT). Toggle the L / D switch above to preview Light &amp; Dark Mode.</p>
+          <p class="release-line">
+            <span data-latest-ver>Latest version: v1.1.0</span>
+            <span aria-hidden="true">·</span>
+            <a href="https://github.com/ConradZn/Moshi/releases" target="_blank" rel="noopener">Release notes</a>
+            <span aria-hidden="true">·</span>
+            <a href="https://github.com/ConradZn/Moshi" target="_blank" rel="noopener">Source code</a>
+          </p>
+        </div>
+        
+          <div class="hero-stage stage-single" id="screenshots">
+            <div class="stage-main">
+              <img src="screenshots/light.png" class="light-only" alt="Moshi floating Applications launcher (Light Mode)" fetchpriority="high">
+              <img src="screenshots/dark.png" class="dark-only" alt="Moshi floating Applications launcher (Dark Mode)" fetchpriority="high">
+            </div>
+          </div>
+      </div>
     </section>
 
-    <section class="showcase-wrap">
-      <div class="seg-bar"><div class="seg-group" id="shotGroup" role="tablist"><button class="seg-btn active" type="button" data-shot="dark">Dark</button><button class="seg-btn" type="button" data-shot="light">Light</button><button class="seg-btn" type="button" data-shot="list">List</button></div></div>
-      <div class="dither-plate">
-        <canvas class="dither-canvas" id="stageDither"></canvas>
-        <img id="stageImg" class="stage-img " src="./screenshots/dark.png?v=21" alt="Moshi preview" />
+    
+        <section class="band band-1" id="list-view">
+          <div class="wrap feature">
+            <div class="feature-copy">
+            <h2>Grid or List view. Instant search and categories.</h2>
+            <p>Filter across Social, Creativity, Productivity &amp; Finance, Utilities, or Other with a single click, or start typing immediately to find any installed app.</p>
+<p>Switch smoothly between spacious Grid view and compact List view whenever you want a quick scan of everything in <code>/Applications</code>.</p>
+          </div>
+<div class="feature-shot">
+            <img src="screenshots/list.png" alt="Moshi List View and app categories" loading="lazy" decoding="async">
+          </div>
+          </div>
+        </section>
+        <section class="band band-2" id="adaptive">
+          <div class="wrap feature feature-flip">
+            <div class="feature-shot">
+            <img src="screenshots/dark.png" class="light-only" alt="Moshi adaptive Light and Dark appearance" loading="lazy" decoding="async">
+              <img src="screenshots/light.png" class="dark-only" alt="Moshi adaptive Light and Dark appearance" loading="lazy" decoding="async">
+          </div>
+<div class="feature-copy">
+            <h2>Refined glass vibrancy in Light and Dark Mode</h2>
+            <p>Moshi follows your macOS appearance automatically with native translucent vibrancy and crisp, DPI-aware icon scaling on both 1× LoDPI and 2× Retina displays.</p>
+<p>Pre-flattened multi-representation icons and a separated window shadow layer keep scrolling locked at 60 FPS even on Intel integrated graphics.</p>
+          </div>
+          </div>
+        </section>
+    
+        <section class="overview" id="highlights">
+          <div class="wrap">
+            <h2>Feels built right into macOS</h2>
+            <div class="overview-grid">
+              <div><h3>Native Dock behavior</h3><p>Runs as a silent <code>LSUIElement</code> with no menu bar icon and no running dot under the Dock tile. Click once to open, click again to close.</p></div>
+<div><h3>Global ⌥ Space hotkey</h3><p>Summon Moshi from anywhere using a pure Carbon hotkey — zero Accessibility permissions required.</p></div>
+<div><h3>60 FPS on Intel iGPU</h3><p>Background icon pre-flattening eliminates scroll hitching even with large app libraries.</p></div>
+            </div>
+            
+          </div>
+        </section>
+    
+        <section class="band band-3" id="why">
+          <div class="wrap statement">
+            <h2>Launchpad, distilled to its best</h2>
+            <p>Instead of taking over your entire desktop, Moshi floats neatly above your current workspace, opens instantaneously, and stays under ~1 MB with zero Electron and zero third-party dependencies.</p>
+          </div>
+        </section>
+    
+        <div class="wrap pair">
+          <section><h2>DPI-aware geometry</h2><p>Automatically tunes window size, icon density, and typography for standard 1× displays and crisp Retina panels alike.</p></section>
+<section><h2>100% SIP-safe</h2><p>Pure SwiftUI + AppKit with no system modifications, no daemon processes, and instant uninstall.</p></section>
+        </div>
+    
+    
+        <section class="overview overview-surface" id="install">
+          <div class="wrap">
+            <h2>Ready in three steps</h2>
+            <ol class="overview-grid overview-steps steps-3" role="list">
+              <li><h3>Download Moshi</h3><p>Grab <code>Moshi.dmg</code> from GitHub Releases and drag <strong>Moshi.app</strong> into <code>/Applications</code>.</p></li>
+<li><h3>Pin to your Dock</h3><p>Drop Moshi right where Launchpad lives in your Dock for one-click access.</p></li>
+<li><h3>Click or press ⌥ Space</h3><p>Open your apps anytime — click an app to launch, or tap <code>Esc</code> to dismiss.</p></li>
+            </ol>
+          </div>
+        </section>
+
+    <section class="closing" aria-labelledby="closing-title">
+      <div class="wrap">
+        <h2 id="closing-title">A faster way to open every app.</h2>
+        
+      <div class="cta-container">
+        <div class="cta-row">
+          <a class="cta-btn" href="https://github.com/ConradZn/Moshi/releases/latest" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <g class="dl-arrow"><path d="M12 4v11"/><path d="m7.5 11.5 4.5 4.5 4.5-4.5"/></g>
+  <path class="dl-tray" d="M4.5 17.5v1.25A1.75 1.75 0 0 0 6.25 20.5h11.5a1.75 1.75 0 0 0 1.75-1.75V17.5"/>
+</svg>
+            <span>Download Moshi</span>
+          </a>
+          <button class="cmd-toggle" type="button" data-cmd-toggle aria-expanded="false" aria-controls="cmdPanel-closing">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d="m5.5 7.5 5 4.5-5 4.5"/>
+  <path class="term-cursor" d="M12.5 16.5h6"/>
+</svg>
+            <span>Build from source</span>
+          </button>
+          <a class="support-btn" href="https://buymeacoffee.com/ieu8wenfjg" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <g class="icon-coffee">
+    <path d="M5 10h11v4.5a4.5 4.5 0 0 1-4.5 4.5h-2A4.5 4.5 0 0 1 5 14.5V10Z"/>
+    <path d="M16 11h1.5a2.5 2.5 0 0 1 0 5H16"/>
+    <path d="M8.5 5.5v1.8M12 4.5v2.8"/>
+  </g>
+  <path class="icon-heart" fill="currentColor" stroke="none" d="M12 20.2s-7.4-4.7-7.4-10.1A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.4 2.9c0 5.4-7.4 10.1-7.4 10.1Z"/>
+</svg>
+            <span>Support</span>
+          </a>
+        </div>
+        <div class="cmd-panel" id="cmdPanel-closing" hidden>
+          <code class="cmd-text">git clone https://github.com/ConradZn/Moshi.git &amp;&amp; cd Moshi &amp;&amp; ./build_app.sh</code>
+          <button class="cmd-copy" type="button" data-copy-text="git clone https://github.com/ConradZn/Moshi.git &amp;&amp; cd Moshi &amp;&amp; ./build_app.sh" aria-label="Copy command">
+            <svg class="ic-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+  <path d="M9 9.5A1.5 1.5 0 0 1 10.5 8h7A1.5 1.5 0 0 1 19 9.5v9a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 9 18.5v-9Z"/>
+  <path d="M15 8V6.5A1.5 1.5 0 0 0 13.5 5h-7A1.5 1.5 0 0 0 5 6.5v9A1.5 1.5 0 0 0 6.5 17H9"/>
+</svg>
+<svg class="ic-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d="M5.5 12.5 10 17l8.5-8.5"/>
+</svg>
+          </button>
+        </div>
+      </div>
+        <p class="closing-trust">Free and open source (MIT). ~1 MB standalone Swift binary. macOS 13–26.</p>
       </div>
     </section>
-
-    <div class="content">
-      <section class="block" id="features">
-        <h2 data-i18n="featTitle">Launch apps, nothing else.</h2>
-        <div class="points">
-          <div class="point">
-            <h3 data-i18n="ft_0">Compact floating window</h3>
-            <p data-i18n="fd_0">Opens right where you are without taking over your whole screen or interrupting your workflow.</p>
-          </div>
-          <div class="point">
-            <h3 data-i18n="ft_1">Smooth 60 FPS scrolling</h3>
-            <p data-i18n="fd_1">App icons are pre-rendered in the background and window shadows never redraw while scrolling.</p>
-          </div>
-          <div class="point">
-            <h3 data-i18n="ft_2">Dark, Light &amp; List views</h3>
-            <p data-i18n="fd_2">Adapts cleanly to macOS appearance with instant switching between icon grid, categories, and list view.</p>
-          </div>
-          <div class="point">
-            <h3 data-i18n="ft_3">⌥ Space &amp; Dock click</h3>
-            <p data-i18n="fd_3">Pin Moshi to your Dock or trigger it anytime with Option + Space — no menu bar icon or Dock dot.</p>
-          </div>
-          <div class="point">
-            <h3 data-i18n="ft_4">Zero permissions needed</h3>
-            <p data-i18n="fd_4">Works with SIP enabled and asks for zero Accessibility or Screen Recording permissions.</p>
-          </div>
-          <div class="point">
-            <h3 data-i18n="ft_5">Pure SwiftUI &amp; ~1 MB</h3>
-            <p data-i18n="fd_5">Tiny footprint, 16 languages, open-source (MIT), no accounts and no tracking.</p>
-          </div>
-        </div>
-      </section>
-      <section class="block" id="faq">
-        <h2 data-i18n="faqTitle">Common questions.</h2>
-        <div class="qa-list">
-          <div class="qa-item">
-            <h3 data-i18n="fq_0">How does the Dock icon work?</h3>
-            <p data-i18n="fa_0">Pin Moshi.app to your Dock. Click once to open, click again (or press Esc) to close — with no running dot and no menu bar clutter.</p>
-          </div>
-          <div class="qa-item">
-            <h3 data-i18n="fq_1">Does it need Accessibility or SIP off?</h3>
-            <p data-i18n="fa_1">No. Moshi works with SIP enabled and requires zero system permissions. Option + Space works out of the box.</p>
-          </div>
-          <div class="qa-item">
-            <h3 data-i18n="fq_2">Why is scrolling smooth even on older Macs?</h3>
-            <p data-i18n="fa_2">Icons are cached and pre-rendered off the main thread, and the window shadow stays static during scrolling.</p>
-          </div>
-          <div class="qa-item">
-            <h3 data-i18n="fq_3">Is Moshi free?</h3>
-            <p data-i18n="fa_3">Yes — 100% free and open-source under MIT, with no accounts, ads, or telemetry.</p>
-          </div>
-        </div>
-      </section>
-    </div>
   </main>
 
   <footer>
-    <span>Made by <a href="https://github.com/ConradZn" target="_blank" rel="noopener" style="color:var(--ink)">ConradZn</a></span>
-    <nav class="footer-nav">
-      <a href="https://conradzn.github.io/Skalea/" target="_blank" rel="noopener">Skalea</a><a href="https://conradzn.github.io/Aera/" target="_blank" rel="noopener">Aera</a><a href="https://conradzn.github.io/Glyph/" target="_blank" rel="noopener">Glyph</a><a href="https://conradzn.github.io/LenSMC/" target="_blank" rel="noopener">LenSMC</a><a href="https://conradzn.github.io/Veil/" target="_blank" rel="noopener">Veil</a><a href="https://conradzn.github.io/Lenovo-Ideapad-S540-OpenCore-EFI/" target="_blank" rel="noopener">S540 EFI</a><a href="https://buymeacoffee.com/ieu8wenfjg" target="_blank" rel="noopener">Coffee</a>
-    </nav>
+    <div class="wrap footer-meta">
+      <div class="footer-links">
+        <a href="https://github.com/ConradZn/Moshi" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/ConradZn/Moshi/releases" target="_blank" rel="noopener">Releases</a>
+        <a href="https://github.com/ConradZn/Moshi/issues" target="_blank" rel="noopener">Report an issue</a>
+        <a href="https://buymeacoffee.com/ieu8wenfjg" target="_blank" rel="noopener">Buy Me a Coffee</a>
+      </div>
+      <div class="footer-links">
+        <span class="footer-suite-label">More by ConradZn:</span>
+        <a href="https://conradzn.github.io/Skalea/">Skalea</a>
+<a href="https://conradzn.github.io/Aera/">Aera</a>
+<a href="https://conradzn.github.io/Glyph/">Glyph</a>
+<a href="https://conradzn.github.io/LenSMC/">LenSMC</a>
+<a href="https://conradzn.github.io/Moshi/" aria-current="page">Moshi</a>
+<a href="https://conradzn.github.io/Veil/">Veil</a>
+<a href="https://conradzn.github.io/WUF/">WUF</a>
+      </div>
+      <div>
+        
+      </div>
+      <div class="footer-copy">
+        MIT License · <a href="https://github.com/ConradZn" target="_blank" rel="noopener">ConradZn</a>
+      </div>
+    </div>
   </footer>
 
   <script>
-    window.STAGE_PALETTE = {"light": {"base": [228, 246, 234], "steps": 10, "spread": 20, "blobs": [{"x": 0.24, "y": 0.25, "rx": 0.56, "ry": 0.6, "c": [158, 234, 186], "p": 1.25, "s": 0.86}, {"x": 0.8, "y": 0.74, "rx": 0.55, "ry": 0.56, "c": [186, 240, 208], "p": 1.35, "s": 0.8}]}, "dark": {"base": [11, 20, 15], "steps": 9, "spread": 24, "blobs": [{"x": 0.24, "y": 0.26, "rx": 0.54, "ry": 0.6, "c": [24, 128, 72], "p": 1.25, "s": 0.86}, {"x": 0.8, "y": 0.74, "rx": 0.54, "ry": 0.56, "c": [38, 178, 98], "p": 1.35, "s": 0.72}]}};
 
-    const BAYER8 = [
-       0,32, 8,40, 2,34,10,42, 48,16,56,24,50,18,58,26,
-      12,44, 4,36,14,46, 6,38, 60,28,52,20,62,30,54,22,
-       3,35,11,43, 1,33, 9,41, 51,19,59,27,49,17,57,25,
-      15,47, 7,39,13,45, 5,37, 63,31,55,23,61,29,53,21
-    ];
+(function() {
+  const root = document.documentElement;
+  const saved = localStorage.getItem('cz-theme');
+  const initial = saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  root.dataset.theme = initial;
 
-    function isDarkTheme() {
-      const explicit = document.documentElement.getAttribute("data-theme");
-      if (explicit === "dark") return true;
-      if (explicit === "light") return false;
-      return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  function applyTheme(next) {
+    const set = () => {
+      root.dataset.theme = next;
+      localStorage.setItem('cz-theme', next);
+    };
+    if (document.startViewTransition && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.startViewTransition(set);
+    } else {
+      set();
     }
+  }
 
-    function paintDither() {
-      const canvas = document.getElementById("stageDither");
-      if (!canvas || !window.STAGE_PALETTE) return;
-      const rect = canvas.getBoundingClientRect();
-      if (rect.width < 2 || rect.height < 2) return;
-      const cfg = isDarkTheme() ? window.STAGE_PALETTE.dark : window.STAGE_PALETTE.light;
-      const pitch = 2;
-      const w = Math.max(48, Math.round(rect.width / pitch));
-      const h = Math.max(48, Math.round(rect.height / pitch));
-      if (canvas.width !== w || canvas.height !== h) {
-        canvas.width = w;
-        canvas.height = h;
-      }
-      const ctx = canvas.getContext("2d", { alpha: false });
-      const img = ctx.createImageData(w, h);
-      const data = img.data;
-      const base = cfg.base;
-      const blobs = cfg.blobs;
-      const steps = cfg.steps || 10;
-      const spread = cfg.spread || 22;
-      const stepScale = 255 / steps;
-      const invW = 1 / w, invH = 1 / h;
+  document.addEventListener('DOMContentLoaded', () => {
+    // Scroll state for navbar
+    const onScroll = () => document.body.classList.toggle('scrolled', window.scrollY > 24);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
 
-      let idx = 0;
-      for (let y = 0; y < h; y++) {
-        const ny = y * invH;
-        const by = (y & 7) << 3;
-        const wy = Math.sin(ny * 4.2 + 0.5) * 0.035;
-        for (let x = 0; x < w; x++) {
-          const nx = x * invW;
-          const ux = nx + wy;
-          const uy = ny + Math.cos(nx * 3.8 - 0.3) * 0.035;
-          let r = base[0], g = base[1], b = base[2];
-          for (let k = 0; k < blobs.length; k++) {
-            const bl = blobs[k];
-            const dx = (ux - bl.x) / bl.rx;
-            const dy = (uy - bl.y) / bl.ry;
-            const d2 = dx * dx + dy * dy;
-            if (d2 < 3.6) {
-              const fall = Math.exp(-d2 * (bl.p || 1.3)) * (bl.s || 0.85);
-              r += (bl.c[0] - r) * fall;
-              g += (bl.c[1] - g) * fall;
-              b += (bl.c[2] - b) * fall;
-            }
-          }
-          const d = ((BAYER8[by | (x & 7)] * 0.015625) - 0.5) * spread;
-          let qr = Math.round((r + d) / stepScale) * stepScale;
-          let qg = Math.round((g + d) / stepScale) * stepScale;
-          let qb = Math.round((b + d) / stepScale) * stepScale;
-          data[idx++] = qr < 0 ? 0 : (qr > 255 ? 255 : qr);
-          data[idx++] = qg < 0 ? 0 : (qg > 255 ? 255 : qg);
-          data[idx++] = qb < 0 ? 0 : (qb > 255 ? 255 : qb);
-          data[idx++] = 255;
-        }
-      }
-      ctx.putImageData(img, 0, 0);
-    }
-
-    const themeBtn = document.getElementById("themeBtn");
-    const savedTheme = localStorage.getItem("conradzn_theme");
-    if (savedTheme === "light" || savedTheme === "dark") {
-      document.documentElement.setAttribute("data-theme", savedTheme);
-    }
-    function syncThemeIcon() {
-      if (!themeBtn) return;
-      const dark = isDarkTheme();
-      themeBtn.title = dark ? "Switch to Light Mode" : "Switch to Dark Mode";
-      themeBtn.textContent = dark ? "☀" : "☾";
-    }
-    if (themeBtn) {
-      themeBtn.addEventListener("click", () => {
-        const next = isDarkTheme() ? "light" : "dark";
-        document.documentElement.setAttribute("data-theme", next);
-        localStorage.setItem("conradzn_theme", next);
-        syncThemeIcon();
-        paintDither();
+    // Theme toggle
+    const toggle = document.getElementById('themeToggle');
+    if (toggle) {
+      toggle.addEventListener('click', () => {
+        applyTheme(root.dataset.theme === 'dark' ? 'light' : 'dark');
       });
     }
-    if (window.matchMedia) {
-      window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
-        if (!localStorage.getItem("conradzn_theme")) {
-          syncThemeIcon();
-          paintDither();
+
+    // Expandable command panels (hero & closing)
+    document.querySelectorAll('[data-cmd-toggle]').forEach(btn => {
+      const panel = document.getElementById(btn.getAttribute('aria-controls'));
+      if (!panel) return;
+      btn.addEventListener('click', () => {
+        const open = panel.classList.contains('is-open');
+        if (open) {
+          panel.classList.remove('is-open');
+          btn.setAttribute('aria-expanded', 'false');
+          setTimeout(() => { if (!panel.classList.contains('is-open')) panel.hidden = true; }, 250);
+        } else {
+          panel.hidden = false;
+          requestAnimationFrame(() => panel.classList.add('is-open'));
+          btn.setAttribute('aria-expanded', 'true');
         }
       });
-    }
-    syncThemeIcon();
-    let _rt = null;
-    window.addEventListener("resize", () => { clearTimeout(_rt); _rt = setTimeout(paintDither, 100); }, { passive: true });
-    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", paintDither);
-    else paintDither();
-    window.addEventListener("load", paintDither);
+    });
 
-
-    const I18N = {"en": {"navPreview": "Preview", "navFeatures": "Features", "navFaq": "FAQ", "navApps": "More Apps", "navDownload": "Download", "navDownloads": "Downloads", "navBuilds": "Builds", "navHardware": "Hardware", "eyebrowPreview": "Preview", "eyebrowFeatures": "Features", "eyebrowFaq": "Questions & Answers", "eyebrowApps": "More Apps", "featTitle": "What it does", "faqTitle": "Questions", "appsTitle": "More apps by ConradZn.", "appsSub": "Lightweight, native macOS utilities crafted with the same focus on speed and simplicity.", "ctaGithub": "View on GitHub", "ctaReleases": "All Releases", "supportMe": "Support me", "dlThanks": "<strong>Thanks for downloading Moshi.</strong> Free and open-source. If it helps, you can buy me a coffee.", "ftReleases": "Releases", "ftLicense": "License", "ftIssues": "Issues", "app_Skalea": "True 1:1 native fractional HiDPI scaler for macOS (0% upscaling).", "app_Aera": "0 ms trackpad double-tap drag release on Mac & OpenCore.", "app_Glyph": "Swap app, folder, and system SSV icons in seconds.", "app_LenSMC": "Lenovo SMC kext & app for thermals, 60% battery cap, and Fn HUDs.", "app_Moshi": "Fast, lightweight floating app launcher for macOS.", "app_Veil": "Checkbox menu bar icon hider and true transparent menu bar.", "app_Lenovo": "OpenCore EFI for Lenovo IdeaPad S540-14IWL (Tahoe & Sequoia).", "heroEyebrow": "macOS 13 – 26 Floating Launcher", "heroTitle": "A simple floating app launcher.", "heroSub": "Open your applications in a compact floating window from the Dock or with ⌥ Space.", "ctaPrimary": "Download Moshi", "ctaTitle": "Get Moshi for macOS.", "ctaDesc": "Free, open-source (MIT), ~1 MB. Pin it to your Dock or press Option + Space for instant app launching.", "ft_0": "Compact floating window", "fd_0": "Opens right where you are without taking over your whole screen or interrupting your workflow.", "ft_1": "Smooth 60 FPS scrolling", "fd_1": "App icons are pre-rendered in the background and window shadows never redraw while scrolling.", "ft_2": "Dark, Light &amp; List views", "fd_2": "Adapts cleanly to macOS appearance with instant switching between icon grid, categories, and list view.", "ft_3": "⌥ Space &amp; Dock click", "fd_3": "Pin Moshi to your Dock or trigger it anytime with Option + Space — no menu bar icon or Dock dot.", "ft_4": "Zero permissions needed", "fd_4": "Works with SIP enabled and asks for zero Accessibility or Screen Recording permissions.", "ft_5": "Pure SwiftUI &amp; ~1 MB", "fd_5": "Tiny footprint, 16 languages, open-source (MIT), no accounts and no tracking.", "fq_0": "How does the Dock icon work?", "fa_0": "Pin Moshi.app to your Dock. Click once to open, click again (or press Esc) to close — with no running dot and no menu bar clutter.", "fq_1": "Does it need Accessibility or SIP off?", "fa_1": "No. Moshi works with SIP enabled and requires zero system permissions. Option + Space works out of the box.", "fq_2": "Why is scrolling smooth even on older Macs?", "fa_2": "Icons are cached and pre-rendered off the main thread, and the window shadow stays static during scrolling.", "fq_3": "Is Moshi free?", "fa_3": "Yes — 100% free and open-source under MIT, with no accounts, ads, or telemetry."}, "cs": {"navPreview": "Náhled", "navFeatures": "Funkce", "navFaq": "FAQ", "navApps": "Další aplikace", "navDownload": "Stáhnout", "navDownloads": "Ke stažení", "navBuilds": "Buildy", "navHardware": "Hardware", "eyebrowPreview": "Náhled", "eyebrowFeatures": "Funkce", "eyebrowFaq": "Časté dotazy", "eyebrowApps": "Další aplikace", "featTitle": "Co umí", "faqTitle": "Časté dotazy", "appsTitle": "Další aplikace od ConradZn.", "appsSub": "Lehké nativní macOS nástroje postavené se stejným důrazem na rychlost a čistotu.", "ctaGithub": "Zobrazit na GitHubu", "ctaReleases": "Všechny verze", "supportMe": "Podpořit mě", "dlThanks": "<strong>Díky za stažení Moshi.</strong> Zdarma a open-source. Pokud ti pomáhá, můžeš mi koupit kafe.", "ftReleases": "Verze", "ftLicense": "Licence", "ftIssues": "Problémy", "app_Skalea": "Pravý 1:1 nativní frakční HiDPI scaler pro macOS (0 % upscaling).", "app_Aera": "0 ms uvolnění tažení na trackpadu pro Mac i OpenCore.", "app_Glyph": "Změna ikon aplikací, složek i systémových SSV sad za pár sekund.", "app_LenSMC": "Lenovo SMC kext a appka pro teploty, 60% limit baterie a Fn HUD.", "app_Moshi": "Rychlý a lehký plovoucí spouštěč aplikací pro macOS.", "app_Veil": "Skrytí ikon v horní liště zaškrtnutím a pravá průhledná lišta.", "app_Lenovo": "OpenCore EFI pro Lenovo IdeaPad S540-14IWL (Tahoe & Sequoia).", "heroEyebrow": "Plovoucí spouštěč pro macOS 13 – 26", "heroTitle": "Jednoduchý plovoucí spouštěč aplikací.", "heroSub": "Otevře všechny tvoje aplikace v kompaktním okně z Docku nebo zkratkou ⌥ Space.", "ctaPrimary": "Stáhnout Moshi", "ctaTitle": "Stáhni si Moshi pro macOS.", "ctaDesc": "Zdarma, open-source (MIT), ~1 MB. Připni do Docku nebo stiskni Option + Space.", "ft_0": "Compact floating window", "fd_0": "Opens right where you are without taking over your whole screen or interrupting your workflow.", "ft_1": "Smooth 60 FPS scrolling", "fd_1": "App icons are pre-rendered in the background and window shadows never redraw while scrolling.", "ft_2": "Dark, Light &amp; List views", "fd_2": "Adapts cleanly to macOS appearance with instant switching between icon grid, categories, and list view.", "ft_3": "⌥ Space &amp; Dock click", "fd_3": "Pin Moshi to your Dock or trigger it anytime with Option + Space — no menu bar icon or Dock dot.", "ft_4": "Zero permissions needed", "fd_4": "Works with SIP enabled and asks for zero Accessibility or Screen Recording permissions.", "ft_5": "Pure SwiftUI &amp; ~1 MB", "fd_5": "Tiny footprint, 16 languages, open-source (MIT), no accounts and no tracking.", "fq_0": "How does the Dock icon work?", "fa_0": "Pin Moshi.app to your Dock. Click once to open, click again (or press Esc) to close — with no running dot and no menu bar clutter.", "fq_1": "Does it need Accessibility or SIP off?", "fa_1": "No. Moshi works with SIP enabled and requires zero system permissions. Option + Space works out of the box.", "fq_2": "Why is scrolling smooth even on older Macs?", "fa_2": "Icons are cached and pre-rendered off the main thread, and the window shadow stays static during scrolling.", "fq_3": "Is Moshi free?", "fa_3": "Yes — 100% free and open-source under MIT, with no accounts, ads, or telemetry."}, "sk": {"navPreview": "Náhľad", "navFeatures": "Funkcie", "navFaq": "FAQ", "navApps": "Ďalšie aplikácie", "navDownload": "Stiahnuť", "navDownloads": "Na stiahnutie", "navBuilds": "Buildy", "navHardware": "Hardvér", "eyebrowPreview": "Náhľad", "eyebrowFeatures": "Funkcie", "eyebrowFaq": "Časté otázky", "eyebrowApps": "Ďalšie aplikácie", "featTitle": "Čisté, natívne a rýchle.", "faqTitle": "Časté otázky.", "appsTitle": "Ďalšie aplikácie od ConradZn.", "appsSub": "Ľahké natívne nástroje pre macOS vytvorené s dôrazom na rýchlosť a jednoduchosť.", "ctaGithub": "Zobraziť na GitHube", "ctaReleases": "Všetky verzie", "supportMe": "Podporiť ma", "dlThanks": "<strong>Ďakujem za stiahnutie!</strong> Zadarmo a open-source pre macOS. Ak ti pomáha, môžeš mi kúpiť kávu.", "ftReleases": "Verzie", "ftLicense": "Licencia", "ftIssues": "Problémy", "app_Skalea": "Pravý 1:1 natívny frakčný HiDPI scaler pre macOS (0 % upscaling).", "app_Aera": "0 ms uvoľnenie ťahania na trackpade pre Mac aj OpenCore.", "app_Glyph": "Zmena ikon aplikácií, priečinkov aj systémových SSV sád.", "app_LenSMC": "Lenovo SMC kext a aplikácia pre teploty, 60% limit batérie a Fn HUD.", "app_Moshi": "Rýchly a ľahký plávajúci spúšťač aplikácií pre macOS.", "app_Veil": "Skrytie ikon v hornej lište a pravá priehľadná lišta.", "app_Lenovo": "OpenCore EFI pre Lenovo IdeaPad S540-14IWL (Tahoe & Sequoia).", "heroEyebrow": "macOS 13 – 26 Floating Launcher", "heroTitle": "Your apps.<br/>One click away.", "heroSub": "Fullscreen Launchpad feels slow. Spotlight feels empty. Moshi opens instantly in a compact floating window and gets you straight to your apps.", "ctaPrimary": "Download Moshi", "ctaTitle": "Get Moshi for macOS.", "ctaDesc": "Free, open-source (MIT), ~1 MB. Pin it to your Dock or press Option + Space for instant app launching.", "ft_0": "Compact floating window", "fd_0": "Opens right where you are without taking over your whole screen or interrupting your workflow.", "ft_1": "Smooth 60 FPS scrolling", "fd_1": "App icons are pre-rendered in the background and window shadows never redraw while scrolling.", "ft_2": "Dark, Light &amp; List views", "fd_2": "Adapts cleanly to macOS appearance with instant switching between icon grid, categories, and list view.", "ft_3": "⌥ Space &amp; Dock click", "fd_3": "Pin Moshi to your Dock or trigger it anytime with Option + Space. no menu bar icon or Dock dot.", "ft_4": "Zero permissions needed", "fd_4": "Works with SIP enabled and asks for zero Accessibility or Screen Recording permissions.", "ft_5": "Pure SwiftUI &amp; ~1 MB", "fd_5": "Tiny footprint, 16 languages, open-source (MIT), no accounts and no tracking.", "fq_0": "How does the Dock icon work?", "fa_0": "Pin Moshi.app to your Dock. Click once to open, click again (or press Esc) to close. with no running dot and no menu bar clutter.", "fq_1": "Does it need Accessibility or SIP off?", "fa_1": "No. Moshi works with SIP enabled and requires zero system permissions. Option + Space works out of the box.", "fq_2": "Why is scrolling smooth even on older Macs?", "fa_2": "Icons are cached and pre-rendered off the main thread, and the window shadow stays static during scrolling.", "fq_3": "Is Moshi free?", "fa_3": "Yes. 100% free and open-source under MIT, with no accounts, ads, or telemetry."}, "de": {"navPreview": "Vorschau", "navFeatures": "Funktionen", "navFaq": "FAQ", "navApps": "Mehr Apps", "navDownload": "Laden", "navDownloads": "Downloads", "navBuilds": "Builds", "navHardware": "Hardware", "eyebrowPreview": "Vorschau", "eyebrowFeatures": "Funktionen", "eyebrowFaq": "Häufige Fragen", "eyebrowApps": "Mehr Apps", "featTitle": "Sauber, nativ und schnell.", "faqTitle": "Häufige Fragen.", "appsTitle": "Weitere Apps von ConradZn.", "appsSub": "Schlanke, native macOS-Tools mit Fokus auf Geschwindigkeit und Klarheit.", "ctaGithub": "Auf GitHub ansehen", "ctaReleases": "Alle Releases", "supportMe": "Unterstützen", "dlThanks": "<strong>Danke für den Download!</strong> Kostenlos und Open Source für macOS. Wenn es dir hilft, spendiere mir gerne einen Kaffee.", "ftReleases": "Releases", "ftLicense": "Lizenz", "ftIssues": "Issues", "app_Skalea": "Echter 1:1 nativer fraktionaler HiDPI-Scaler für macOS (0 % Upscaling).", "app_Aera": "0 ms Trackpad-Drag-Release für Mac & OpenCore.", "app_Glyph": "App-, Ordner- und System-SSV-Icons in Sekunden wechseln.", "app_LenSMC": "Lenovo SMC Kext & App für Temperaturen, 60-%-Akku-Limit & Fn-HUD.", "app_Moshi": "Schneller, leichter Floating-App-Launcher für macOS.", "app_Veil": "Menüleisten-Icons per Checkbox ausblenden & transparente Leiste.", "app_Lenovo": "OpenCore EFI für Lenovo IdeaPad S540-14IWL (Tahoe & Sequoia).", "heroEyebrow": "macOS 13 – 26 Floating Launcher", "heroTitle": "Deine Apps.<br/>Einen Klick entfernt.", "heroSub": "Fullscreen Launchpad feels slow. Spotlight feels empty. Moshi opens instantly in a compact floating window and gets you straight to your apps.", "ctaPrimary": "Moshi laden", "ctaTitle": "Get Moshi for macOS.", "ctaDesc": "Free, open-source (MIT), ~1 MB. Pin it to your Dock or press Option + Space for instant app launching.", "ft_0": "Compact floating window", "fd_0": "Opens right where you are without taking over your whole screen or interrupting your workflow.", "ft_1": "Smooth 60 FPS scrolling", "fd_1": "App icons are pre-rendered in the background and window shadows never redraw while scrolling.", "ft_2": "Dark, Light &amp; List views", "fd_2": "Adapts cleanly to macOS appearance with instant switching between icon grid, categories, and list view.", "ft_3": "⌥ Space &amp; Dock click", "fd_3": "Pin Moshi to your Dock or trigger it anytime with Option + Space. no menu bar icon or Dock dot.", "ft_4": "Zero permissions needed", "fd_4": "Works with SIP enabled and asks for zero Accessibility or Screen Recording permissions.", "ft_5": "Pure SwiftUI &amp; ~1 MB", "fd_5": "Tiny footprint, 16 languages, open-source (MIT), no accounts and no tracking.", "fq_0": "How does the Dock icon work?", "fa_0": "Pin Moshi.app to your Dock. Click once to open, click again (or press Esc) to close. with no running dot and no menu bar clutter.", "fq_1": "Does it need Accessibility or SIP off?", "fa_1": "No. Moshi works with SIP enabled and requires zero system permissions. Option + Space works out of the box.", "fq_2": "Why is scrolling smooth even on older Macs?", "fa_2": "Icons are cached and pre-rendered off the main thread, and the window shadow stays static during scrolling.", "fq_3": "Is Moshi free?", "fa_3": "Yes. 100% free and open-source under MIT, with no accounts, ads, or telemetry."}, "fr": {"navPreview": "Aperçu", "navFeatures": "Fonctions", "navFaq": "FAQ", "navApps": "Autres apps", "navDownload": "Télécharger", "navDownloads": "Téléchargements", "navBuilds": "Builds", "navHardware": "Matériel", "eyebrowPreview": "Aperçu", "eyebrowFeatures": "Fonctionnalités", "eyebrowFaq": "Questions fréquentes", "eyebrowApps": "Autres apps", "featTitle": "Propre, natif et rapide.", "faqTitle": "Questions fréquentes.", "appsTitle": "Plus d’apps par ConradZn.", "appsSub": "Des utilitaires macOS légers et natifs pensés pour la vitesse et la simplicité.", "ctaGithub": "Voir sur GitHub", "ctaReleases": "Toutes les versions", "supportMe": "Me soutenir", "dlThanks": "<strong>Merci pour le téléchargement !</strong> Gratuit et open-source pour macOS. Si cela vous aide, vous pouvez m’offrir un café.", "ftReleases": "Versions", "ftLicense": "Licence", "ftIssues": "Problèmes", "app_Skalea": "Vrai scaler HiDPI fractionnaire 1:1 natif pour macOS (0 % upscaling).", "app_Aera": "Relâchement de glisser trackpad en 0 ms sur Mac & OpenCore.", "app_Glyph": "Changez les icônes d’apps, dossiers et packs système SSV.", "app_LenSMC": "Kext & app Lenovo SMC pour températures, limite batterie 60 % et HUD Fn.", "app_Moshi": "Lanceur d’applications flottant rapide et léger pour macOS.", "app_Veil": "Masquez les icônes de la barre de menus et rendez-la transparente.", "app_Lenovo": "EFI OpenCore pour Lenovo IdeaPad S540-14IWL (Tahoe & Sequoia).", "heroEyebrow": "macOS 13 – 26 Floating Launcher", "heroTitle": "Vos apps.<br/>À un clic.", "heroSub": "Fullscreen Launchpad feels slow. Spotlight feels empty. Moshi opens instantly in a compact floating window and gets you straight to your apps.", "ctaPrimary": "Télécharger Moshi", "ctaTitle": "Get Moshi for macOS.", "ctaDesc": "Free, open-source (MIT), ~1 MB. Pin it to your Dock or press Option + Space for instant app launching.", "ft_0": "Compact floating window", "fd_0": "Opens right where you are without taking over your whole screen or interrupting your workflow.", "ft_1": "Smooth 60 FPS scrolling", "fd_1": "App icons are pre-rendered in the background and window shadows never redraw while scrolling.", "ft_2": "Dark, Light &amp; List views", "fd_2": "Adapts cleanly to macOS appearance with instant switching between icon grid, categories, and list view.", "ft_3": "⌥ Space &amp; Dock click", "fd_3": "Pin Moshi to your Dock or trigger it anytime with Option + Space. no menu bar icon or Dock dot.", "ft_4": "Zero permissions needed", "fd_4": "Works with SIP enabled and asks for zero Accessibility or Screen Recording permissions.", "ft_5": "Pure SwiftUI &amp; ~1 MB", "fd_5": "Tiny footprint, 16 languages, open-source (MIT), no accounts and no tracking.", "fq_0": "How does the Dock icon work?", "fa_0": "Pin Moshi.app to your Dock. Click once to open, click again (or press Esc) to close. with no running dot and no menu bar clutter.", "fq_1": "Does it need Accessibility or SIP off?", "fa_1": "No. Moshi works with SIP enabled and requires zero system permissions. Option + Space works out of the box.", "fq_2": "Why is scrolling smooth even on older Macs?", "fa_2": "Icons are cached and pre-rendered off the main thread, and the window shadow stays static during scrolling.", "fq_3": "Is Moshi free?", "fa_3": "Yes. 100% free and open-source under MIT, with no accounts, ads, or telemetry."}, "es": {"navPreview": "Vista previa", "navFeatures": "Funciones", "navFaq": "FAQ", "navApps": "Más apps", "navDownload": "Descargar", "navDownloads": "Descargas", "navBuilds": "Compilaciones", "navHardware": "Hardware", "eyebrowPreview": "Vista previa", "eyebrowFeatures": "Funciones", "eyebrowFaq": "Preguntas frecuentes", "eyebrowApps": "Más apps", "featTitle": "Limpio, nativo y rápido.", "faqTitle": "Preguntas frecuentes.", "appsTitle": "Más apps de ConradZn.", "appsSub": "Utilidades nativas y ligeras para macOS centradas en velocidad y sencillez.", "ctaGithub": "Ver en GitHub", "ctaReleases": "Todas las versiones", "supportMe": "Apóyame", "dlThanks": "<strong>¡Gracias por descargar!</strong> Gratis y de código abierto para macOS. Si te resulta útil, puedes invitarme a un café.", "ftReleases": "Versiones", "ftLicense": "Licencia", "ftIssues": "Incidencias", "app_Skalea": "Escalado HiDPI fraccional nativo 1:1 para macOS (0 % reescalado).", "app_Aera": "Suelta el arrastre del trackpad en 0 ms en Mac y OpenCore.", "app_Glyph": "Cambia iconos de apps, carpetas y packs del sistema SSV en segundos.", "app_LenSMC": "Kext y app Lenovo SMC para temperaturas, límite de batería 60 % y HUD Fn.", "app_Moshi": "Lanzador flotante rápido y ligero para macOS.", "app_Veil": "Oculta iconos de la barra de menús y hazla realmente transparente.", "app_Lenovo": "EFI OpenCore para Lenovo IdeaPad S540-14IWL (Tahoe & Sequoia).", "heroEyebrow": "macOS 13 – 26 Floating Launcher", "heroTitle": "Tus apps.<br/>A un clic.", "heroSub": "Fullscreen Launchpad feels slow. Spotlight feels empty. Moshi opens instantly in a compact floating window and gets you straight to your apps.", "ctaPrimary": "Descargar Moshi", "ctaTitle": "Get Moshi for macOS.", "ctaDesc": "Free, open-source (MIT), ~1 MB. Pin it to your Dock or press Option + Space for instant app launching.", "ft_0": "Compact floating window", "fd_0": "Opens right where you are without taking over your whole screen or interrupting your workflow.", "ft_1": "Smooth 60 FPS scrolling", "fd_1": "App icons are pre-rendered in the background and window shadows never redraw while scrolling.", "ft_2": "Dark, Light &amp; List views", "fd_2": "Adapts cleanly to macOS appearance with instant switching between icon grid, categories, and list view.", "ft_3": "⌥ Space &amp; Dock click", "fd_3": "Pin Moshi to your Dock or trigger it anytime with Option + Space. no menu bar icon or Dock dot.", "ft_4": "Zero permissions needed", "fd_4": "Works with SIP enabled and asks for zero Accessibility or Screen Recording permissions.", "ft_5": "Pure SwiftUI &amp; ~1 MB", "fd_5": "Tiny footprint, 16 languages, open-source (MIT), no accounts and no tracking.", "fq_0": "How does the Dock icon work?", "fa_0": "Pin Moshi.app to your Dock. Click once to open, click again (or press Esc) to close. with no running dot and no menu bar clutter.", "fq_1": "Does it need Accessibility or SIP off?", "fa_1": "No. Moshi works with SIP enabled and requires zero system permissions. Option + Space works out of the box.", "fq_2": "Why is scrolling smooth even on older Macs?", "fa_2": "Icons are cached and pre-rendered off the main thread, and the window shadow stays static during scrolling.", "fq_3": "Is Moshi free?", "fa_3": "Yes. 100% free and open-source under MIT, with no accounts, ads, or telemetry."}, "it": {"navPreview": "Anteprima", "navFeatures": "Funzioni", "navFaq": "FAQ", "navApps": "Altre app", "navDownload": "Scarica", "navDownloads": "Download", "navBuilds": "Build", "navHardware": "Hardware", "eyebrowPreview": "Anteprima", "eyebrowFeatures": "Funzioni", "eyebrowFaq": "Domande frequenti", "eyebrowApps": "Altre app", "featTitle": "Pulito, nativo e veloce.", "faqTitle": "Domande frequenti.", "appsTitle": "Altre app di ConradZn.", "appsSub": "Utility macOS leggere e native progettate per velocità e semplicità.", "ctaGithub": "Vedi su GitHub", "ctaReleases": "Tutte le versioni", "supportMe": "Supportami", "dlThanks": "<strong>Grazie per il download!</strong> Gratuito e open-source per macOS. Se ti è utile, puoi offrirmi un caffè.", "ftReleases": "Versioni", "ftLicense": "Licenza", "ftIssues": "Segnalazioni", "app_Skalea": "Vero scaler HiDPI frazionario nativo 1:1 per macOS (0 % upscaling).", "app_Aera": "Rilascio trascinamento trackpad in 0 ms su Mac e OpenCore.", "app_Glyph": "Cambia icone di app, cartelle e pacchetti di sistema SSV in secondi.", "app_LenSMC": "Kext e app Lenovo SMC per temperature, limite batteria 60 % e HUD Fn.", "app_Moshi": "Launcher flottante veloce e leggero per macOS.", "app_Veil": "Nascondi icone dalla barra dei menu e rendila trasparente.", "app_Lenovo": "EFI OpenCore per Lenovo IdeaPad S540-14IWL (Tahoe & Sequoia).", "heroEyebrow": "macOS 13 – 26 Floating Launcher", "heroTitle": "Your apps.<br/>One click away.", "heroSub": "Fullscreen Launchpad feels slow. Spotlight feels empty. Moshi opens instantly in a compact floating window and gets you straight to your apps.", "ctaPrimary": "Download Moshi", "ctaTitle": "Get Moshi for macOS.", "ctaDesc": "Free, open-source (MIT), ~1 MB. Pin it to your Dock or press Option + Space for instant app launching.", "ft_0": "Compact floating window", "fd_0": "Opens right where you are without taking over your whole screen or interrupting your workflow.", "ft_1": "Smooth 60 FPS scrolling", "fd_1": "App icons are pre-rendered in the background and window shadows never redraw while scrolling.", "ft_2": "Dark, Light &amp; List views", "fd_2": "Adapts cleanly to macOS appearance with instant switching between icon grid, categories, and list view.", "ft_3": "⌥ Space &amp; Dock click", "fd_3": "Pin Moshi to your Dock or trigger it anytime with Option + Space. no menu bar icon or Dock dot.", "ft_4": "Zero permissions needed", "fd_4": "Works with SIP enabled and asks for zero Accessibility or Screen Recording permissions.", "ft_5": "Pure SwiftUI &amp; ~1 MB", "fd_5": "Tiny footprint, 16 languages, open-source (MIT), no accounts and no tracking.", "fq_0": "How does the Dock icon work?", "fa_0": "Pin Moshi.app to your Dock. Click once to open, click again (or press Esc) to close. with no running dot and no menu bar clutter.", "fq_1": "Does it need Accessibility or SIP off?", "fa_1": "No. Moshi works with SIP enabled and requires zero system permissions. Option + Space works out of the box.", "fq_2": "Why is scrolling smooth even on older Macs?", "fa_2": "Icons are cached and pre-rendered off the main thread, and the window shadow stays static during scrolling.", "fq_3": "Is Moshi free?", "fa_3": "Yes. 100% free and open-source under MIT, with no accounts, ads, or telemetry."}, "pl": {"navPreview": "Podgląd", "navFeatures": "Funkcje", "navFaq": "FAQ", "navApps": "Więcej aplikacji", "navDownload": "Pobierz", "navDownloads": "Pobieranie", "navBuilds": "Kompilacje", "navHardware": "Sprzęt", "eyebrowPreview": "Podgląd", "eyebrowFeatures": "Funkcje", "eyebrowFaq": "Częste pytania", "eyebrowApps": "Więcej aplikacji", "featTitle": "Czyste, natywne i szybkie.", "faqTitle": "Częste pytania.", "appsTitle": "Więcej aplikacji od ConradZn.", "appsSub": "Lekkie, natywne narzędzia dla macOS skupione na szybkości i prostocie.", "ctaGithub": "Zobacz na GitHubie", "ctaReleases": "Wszystkie wydania", "supportMe": "Wesprzyj mnie", "dlThanks": "<strong>Dzięki za pobranie!</strong> Darmowe i open-source dla macOS. Jeśli pomaga, możesz postawić mi kawę.", "ftReleases": "Wydania", "ftLicense": "Licencja", "ftIssues": "Zgłoszenia", "app_Skalea": "Prawdziwy natywny skaler HiDPI 1:1 dla macOS (0 % skalowania).", "app_Aera": "Zwolnienie przeciągania gładzikiem w 0 ms na Mac i OpenCore.", "app_Glyph": "Zmieniaj ikony aplikacji, folderów i paczek systemowych SSV.", "app_LenSMC": "Kext i aplikacja Lenovo SMC do temperatur, limitu 60 % baterii i Fn HUD.", "app_Moshi": "Szybki i lekki pływający launcher aplikacji dla macOS.", "app_Veil": "Ukrywanie ikon paska menu i prawdziwie przezroczysty pasek.", "app_Lenovo": "OpenCore EFI dla Lenovo IdeaPad S540-14IWL (Tahoe & Sequoia).", "heroEyebrow": "macOS 13 – 26 Floating Launcher", "heroTitle": "Your apps.<br/>One click away.", "heroSub": "Fullscreen Launchpad feels slow. Spotlight feels empty. Moshi opens instantly in a compact floating window and gets you straight to your apps.", "ctaPrimary": "Download Moshi", "ctaTitle": "Get Moshi for macOS.", "ctaDesc": "Free, open-source (MIT), ~1 MB. Pin it to your Dock or press Option + Space for instant app launching.", "ft_0": "Compact floating window", "fd_0": "Opens right where you are without taking over your whole screen or interrupting your workflow.", "ft_1": "Smooth 60 FPS scrolling", "fd_1": "App icons are pre-rendered in the background and window shadows never redraw while scrolling.", "ft_2": "Dark, Light &amp; List views", "fd_2": "Adapts cleanly to macOS appearance with instant switching between icon grid, categories, and list view.", "ft_3": "⌥ Space &amp; Dock click", "fd_3": "Pin Moshi to your Dock or trigger it anytime with Option + Space. no menu bar icon or Dock dot.", "ft_4": "Zero permissions needed", "fd_4": "Works with SIP enabled and asks for zero Accessibility or Screen Recording permissions.", "ft_5": "Pure SwiftUI &amp; ~1 MB", "fd_5": "Tiny footprint, 16 languages, open-source (MIT), no accounts and no tracking.", "fq_0": "How does the Dock icon work?", "fa_0": "Pin Moshi.app to your Dock. Click once to open, click again (or press Esc) to close. with no running dot and no menu bar clutter.", "fq_1": "Does it need Accessibility or SIP off?", "fa_1": "No. Moshi works with SIP enabled and requires zero system permissions. Option + Space works out of the box.", "fq_2": "Why is scrolling smooth even on older Macs?", "fa_2": "Icons are cached and pre-rendered off the main thread, and the window shadow stays static during scrolling.", "fq_3": "Is Moshi free?", "fa_3": "Yes. 100% free and open-source under MIT, with no accounts, ads, or telemetry."}, "pt": {"navPreview": "Prévia", "navFeatures": "Recursos", "navFaq": "FAQ", "navApps": "Mais apps", "navDownload": "Baixar", "navDownloads": "Downloads", "navBuilds": "Compilações", "navHardware": "Hardware", "eyebrowPreview": "Prévia", "eyebrowFeatures": "Recursos", "eyebrowFaq": "Perguntas frequentes", "eyebrowApps": "Mais apps", "featTitle": "Limpo, nativo e rápido.", "faqTitle": "Perguntas frequentes.", "appsTitle": "Mais apps de ConradZn.", "appsSub": "Utilitários nativos e leves para macOS focados em velocidade e simplicidade.", "ctaGithub": "Ver no GitHub", "ctaReleases": "Todas as versões", "supportMe": "Apoiar", "dlThanks": "<strong>Obrigado por baixar!</strong> Grátis e open-source para macOS. Se ajudar no seu dia a dia, pode me pagar um café.", "ftReleases": "Versões", "ftLicense": "Licença", "ftIssues": "Problemas", "app_Skalea": "Escalador HiDPI fracionário nativo 1:1 para macOS (0 % upscaling).", "app_Aera": "Liberação de arraste do trackpad em 0 ms no Mac e OpenCore.", "app_Glyph": "Troque ícones de apps, pastas e pacotes SSV do sistema.", "app_LenSMC": "Kext e app Lenovo SMC para temperaturas, limite de 60 % e HUD Fn.", "app_Moshi": "Lançador flutuante rápido e leve para macOS.", "app_Veil": "Oculte ícones da barra de menus e deixe-a transparente.", "app_Lenovo": "OpenCore EFI para Lenovo IdeaPad S540-14IWL (Tahoe & Sequoia).", "heroEyebrow": "macOS 13 – 26 Floating Launcher", "heroTitle": "Your apps.<br/>One click away.", "heroSub": "Fullscreen Launchpad feels slow. Spotlight feels empty. Moshi opens instantly in a compact floating window and gets you straight to your apps.", "ctaPrimary": "Download Moshi", "ctaTitle": "Get Moshi for macOS.", "ctaDesc": "Free, open-source (MIT), ~1 MB. Pin it to your Dock or press Option + Space for instant app launching.", "ft_0": "Compact floating window", "fd_0": "Opens right where you are without taking over your whole screen or interrupting your workflow.", "ft_1": "Smooth 60 FPS scrolling", "fd_1": "App icons are pre-rendered in the background and window shadows never redraw while scrolling.", "ft_2": "Dark, Light &amp; List views", "fd_2": "Adapts cleanly to macOS appearance with instant switching between icon grid, categories, and list view.", "ft_3": "⌥ Space &amp; Dock click", "fd_3": "Pin Moshi to your Dock or trigger it anytime with Option + Space. no menu bar icon or Dock dot.", "ft_4": "Zero permissions needed", "fd_4": "Works with SIP enabled and asks for zero Accessibility or Screen Recording permissions.", "ft_5": "Pure SwiftUI &amp; ~1 MB", "fd_5": "Tiny footprint, 16 languages, open-source (MIT), no accounts and no tracking.", "fq_0": "How does the Dock icon work?", "fa_0": "Pin Moshi.app to your Dock. Click once to open, click again (or press Esc) to close. with no running dot and no menu bar clutter.", "fq_1": "Does it need Accessibility or SIP off?", "fa_1": "No. Moshi works with SIP enabled and requires zero system permissions. Option + Space works out of the box.", "fq_2": "Why is scrolling smooth even on older Macs?", "fa_2": "Icons are cached and pre-rendered off the main thread, and the window shadow stays static during scrolling.", "fq_3": "Is Moshi free?", "fa_3": "Yes. 100% free and open-source under MIT, with no accounts, ads, or telemetry."}, "nl": {"navPreview": "Voorbeeld", "navFeatures": "Functies", "navFaq": "FAQ", "navApps": "Meer apps", "navDownload": "Downloaden", "navDownloads": "Downloads", "navBuilds": "Builds", "navHardware": "Hardware", "eyebrowPreview": "Voorbeeld", "eyebrowFeatures": "Functies", "eyebrowFaq": "Veelgestelde vragen", "eyebrowApps": "Meer apps", "featTitle": "Strak, native en snel.", "faqTitle": "Veelgestelde vragen.", "appsTitle": "Meer apps van ConradZn.", "appsSub": "Lichte, native macOS-tools met focus op snelheid en eenvoud.", "ctaGithub": "Bekijk op GitHub", "ctaReleases": "Alle releases", "supportMe": "Steun mij", "dlThanks": "<strong>Bedankt voor het downloaden!</strong> Gratis en open-source voor macOS. Als het bevalt, kun je een kop koffie trakteren.", "ftReleases": "Releases", "ftLicense": "Licentie", "ftIssues": "Issues", "app_Skalea": "Echte 1:1 native fractionele HiDPI-scaler voor macOS (0 % upscaling).", "app_Aera": "0 ms trackpad sleep-release voor Mac en OpenCore.", "app_Glyph": "Wissel app-, map- en systeem-SSV-iconen in seconden.", "app_LenSMC": "Lenovo SMC kext & app voor temperaturen, 60 % batterijlimiet en Fn HUD.", "app_Moshi": "Snelle, lichte zwevende app-launcher voor macOS.", "app_Veil": "Verberg menubalk-iconen en maak de balk echt transparant.", "app_Lenovo": "OpenCore EFI voor Lenovo IdeaPad S540-14IWL (Tahoe & Sequoia).", "heroEyebrow": "macOS 13 – 26 Floating Launcher", "heroTitle": "Your apps.<br/>One click away.", "heroSub": "Fullscreen Launchpad feels slow. Spotlight feels empty. Moshi opens instantly in a compact floating window and gets you straight to your apps.", "ctaPrimary": "Download Moshi", "ctaTitle": "Get Moshi for macOS.", "ctaDesc": "Free, open-source (MIT), ~1 MB. Pin it to your Dock or press Option + Space for instant app launching.", "ft_0": "Compact floating window", "fd_0": "Opens right where you are without taking over your whole screen or interrupting your workflow.", "ft_1": "Smooth 60 FPS scrolling", "fd_1": "App icons are pre-rendered in the background and window shadows never redraw while scrolling.", "ft_2": "Dark, Light &amp; List views", "fd_2": "Adapts cleanly to macOS appearance with instant switching between icon grid, categories, and list view.", "ft_3": "⌥ Space &amp; Dock click", "fd_3": "Pin Moshi to your Dock or trigger it anytime with Option + Space. no menu bar icon or Dock dot.", "ft_4": "Zero permissions needed", "fd_4": "Works with SIP enabled and asks for zero Accessibility or Screen Recording permissions.", "ft_5": "Pure SwiftUI &amp; ~1 MB", "fd_5": "Tiny footprint, 16 languages, open-source (MIT), no accounts and no tracking.", "fq_0": "How does the Dock icon work?", "fa_0": "Pin Moshi.app to your Dock. Click once to open, click again (or press Esc) to close. with no running dot and no menu bar clutter.", "fq_1": "Does it need Accessibility or SIP off?", "fa_1": "No. Moshi works with SIP enabled and requires zero system permissions. Option + Space works out of the box.", "fq_2": "Why is scrolling smooth even on older Macs?", "fa_2": "Icons are cached and pre-rendered off the main thread, and the window shadow stays static during scrolling.", "fq_3": "Is Moshi free?", "fa_3": "Yes. 100% free and open-source under MIT, with no accounts, ads, or telemetry."}, "sv": {"navPreview": "Förhandsvisning", "navFeatures": "Funktioner", "navFaq": "FAQ", "navApps": "Fler appar", "navDownload": "Ladda ner", "navDownloads": "Nedladdningar", "navBuilds": "Byggen", "navHardware": "Hårdvara", "eyebrowPreview": "Förhandsvisning", "eyebrowFeatures": "Funktioner", "eyebrowFaq": "Vanliga frågor", "eyebrowApps": "Fler appar", "featTitle": "Rent, inbyggt och snabbt.", "faqTitle": "Vanliga frågor.", "appsTitle": "Fler appar av ConradZn.", "appsSub": "Lätta, inbyggda macOS-verktyg skapade med fokus på snabbhet och enkelhet.", "ctaGithub": "Visa på GitHub", "ctaReleases": "Alla versioner", "supportMe": "Stöd mig", "dlThanks": "<strong>Tack för nedladdningen!</strong> Gratis och öppen källkod för macOS. Om du gillar den kan du bjuda på en kaffe.", "ftReleases": "Versioner", "ftLicense": "Licens", "ftIssues": "Ärenden", "app_Skalea": "Äkta 1:1 inbyggd fraktionell HiDPI-skalning för macOS (0 % uppskalning).", "app_Aera": "0 ms släpp vid styrplattedragning på Mac & OpenCore.", "app_Glyph": "Byt app-, mapp- och system-SSV-ikoner på sekunder.", "app_LenSMC": "Lenovo SMC kext & app för temperaturer, 60 % batterigräns och Fn HUD.", "app_Moshi": "Snabb, lätt flytande appstartare för macOS.", "app_Veil": "Dölj menyradikoner och gör menyraden helt transparent.", "app_Lenovo": "OpenCore EFI för Lenovo IdeaPad S540-14IWL (Tahoe & Sequoia).", "heroEyebrow": "macOS 13 – 26 Floating Launcher", "heroTitle": "Your apps.<br/>One click away.", "heroSub": "Fullscreen Launchpad feels slow. Spotlight feels empty. Moshi opens instantly in a compact floating window and gets you straight to your apps.", "ctaPrimary": "Download Moshi", "ctaTitle": "Get Moshi for macOS.", "ctaDesc": "Free, open-source (MIT), ~1 MB. Pin it to your Dock or press Option + Space for instant app launching.", "ft_0": "Compact floating window", "fd_0": "Opens right where you are without taking over your whole screen or interrupting your workflow.", "ft_1": "Smooth 60 FPS scrolling", "fd_1": "App icons are pre-rendered in the background and window shadows never redraw while scrolling.", "ft_2": "Dark, Light &amp; List views", "fd_2": "Adapts cleanly to macOS appearance with instant switching between icon grid, categories, and list view.", "ft_3": "⌥ Space &amp; Dock click", "fd_3": "Pin Moshi to your Dock or trigger it anytime with Option + Space. no menu bar icon or Dock dot.", "ft_4": "Zero permissions needed", "fd_4": "Works with SIP enabled and asks for zero Accessibility or Screen Recording permissions.", "ft_5": "Pure SwiftUI &amp; ~1 MB", "fd_5": "Tiny footprint, 16 languages, open-source (MIT), no accounts and no tracking.", "fq_0": "How does the Dock icon work?", "fa_0": "Pin Moshi.app to your Dock. Click once to open, click again (or press Esc) to close. with no running dot and no menu bar clutter.", "fq_1": "Does it need Accessibility or SIP off?", "fa_1": "No. Moshi works with SIP enabled and requires zero system permissions. Option + Space works out of the box.", "fq_2": "Why is scrolling smooth even on older Macs?", "fa_2": "Icons are cached and pre-rendered off the main thread, and the window shadow stays static during scrolling.", "fq_3": "Is Moshi free?", "fa_3": "Yes. 100% free and open-source under MIT, with no accounts, ads, or telemetry."}, "tr": {"navPreview": "Önizleme", "navFeatures": "Özellikler", "navFaq": "SSS", "navApps": "Diğer uygulamalar", "navDownload": "İndir", "navDownloads": "İndirmeler", "navBuilds": "Sürümler", "navHardware": "Donanım", "eyebrowPreview": "Önizleme", "eyebrowFeatures": "Özellikler", "eyebrowFaq": "Sık sorulan sorular", "eyebrowApps": "Diğer uygulamalar", "featTitle": "Temiz, yerel ve hızlı.", "faqTitle": "Sık sorulan sorular.", "appsTitle": "ConradZn’den diğer uygulamalar.", "appsSub": "Hız ve sadelik odaklı hafif, yerel macOS araçları.", "ctaGithub": "GitHub’da görüntüle", "ctaReleases": "Tüm sürümler", "supportMe": "Destek ol", "dlThanks": "<strong>İndirdiğiniz için teşekkürler!</strong> Ücretsiz ve açık kaynaklı. İşinize yaradıysa bir kahve ısmarlayabilirsiniz.", "ftReleases": "Sürümler", "ftLicense": "Lisans", "ftIssues": "Sorunlar", "app_Skalea": "macOS için gerçek 1:1 yerel kesirli HiDPI ölçekleyici (%0 yükseltme).", "app_Aera": "Mac ve OpenCore’da 0 ms izleme dörtgeni sürükleme bırakma.", "app_Glyph": "Uygulama, klasör ve sistem SSV simgelerini saniyeler içinde değiştirin.", "app_LenSMC": "Sıcaklık, %60 pil sınırı ve Fn HUD için Lenovo SMC kext ve uygulama.", "app_Moshi": "macOS için hızlı ve hafif yüzen uygulama başlatıcı.", "app_Veil": "Menü çubuğu simgelerini gizleyin ve çubuğu şeffaf yapın.", "app_Lenovo": "Lenovo IdeaPad S540-14IWL için OpenCore EFI (Tahoe & Sequoia).", "heroEyebrow": "macOS 13 – 26 Floating Launcher", "heroTitle": "Your apps.<br/>One click away.", "heroSub": "Fullscreen Launchpad feels slow. Spotlight feels empty. Moshi opens instantly in a compact floating window and gets you straight to your apps.", "ctaPrimary": "Download Moshi", "ctaTitle": "Get Moshi for macOS.", "ctaDesc": "Free, open-source (MIT), ~1 MB. Pin it to your Dock or press Option + Space for instant app launching.", "ft_0": "Compact floating window", "fd_0": "Opens right where you are without taking over your whole screen or interrupting your workflow.", "ft_1": "Smooth 60 FPS scrolling", "fd_1": "App icons are pre-rendered in the background and window shadows never redraw while scrolling.", "ft_2": "Dark, Light &amp; List views", "fd_2": "Adapts cleanly to macOS appearance with instant switching between icon grid, categories, and list view.", "ft_3": "⌥ Space &amp; Dock click", "fd_3": "Pin Moshi to your Dock or trigger it anytime with Option + Space. no menu bar icon or Dock dot.", "ft_4": "Zero permissions needed", "fd_4": "Works with SIP enabled and asks for zero Accessibility or Screen Recording permissions.", "ft_5": "Pure SwiftUI &amp; ~1 MB", "fd_5": "Tiny footprint, 16 languages, open-source (MIT), no accounts and no tracking.", "fq_0": "How does the Dock icon work?", "fa_0": "Pin Moshi.app to your Dock. Click once to open, click again (or press Esc) to close. with no running dot and no menu bar clutter.", "fq_1": "Does it need Accessibility or SIP off?", "fa_1": "No. Moshi works with SIP enabled and requires zero system permissions. Option + Space works out of the box.", "fq_2": "Why is scrolling smooth even on older Macs?", "fa_2": "Icons are cached and pre-rendered off the main thread, and the window shadow stays static during scrolling.", "fq_3": "Is Moshi free?", "fa_3": "Yes. 100% free and open-source under MIT, with no accounts, ads, or telemetry."}, "uk": {"navPreview": "Огляд", "navFeatures": "Функції", "navFaq": "FAQ", "navApps": "Інші додатки", "navDownload": "Завантажити", "navDownloads": "Завантаження", "navBuilds": "Збірки", "navHardware": "Залізо", "eyebrowPreview": "Огляд", "eyebrowFeatures": "Функції", "eyebrowFaq": "Часті запитання", "eyebrowApps": "Інші додатки", "featTitle": "Чисто, нативно і швидко.", "faqTitle": "Часті запитання.", "appsTitle": "Інші додатки від ConradZn.", "appsSub": "Легкі нативні утиліти для macOS з акцентом на швидкість і простоту.", "ctaGithub": "Переглянути на GitHub", "ctaReleases": "Усі релізи", "supportMe": "Підтримати", "dlThanks": "<strong>Дякуємо за завантаження!</strong> Безкоштовно й відкрито для macOS. Якщо корисно. пригостіть кавою.", "ftReleases": "Релізи", "ftLicense": "Ліцензія", "ftIssues": "Проблеми", "app_Skalea": "Справжній 1:1 нативний дробовий HiDPI-скейлер для macOS (0 % апскейлу).", "app_Aera": "0 мс відпускання перетягування трекпадом на Mac та OpenCore.", "app_Glyph": "Зміна іконок програм, папок і системних SSV-паків за секунди.", "app_LenSMC": "Lenovo SMC kext і додаток для температур, ліміту 60 % та Fn HUD.", "app_Moshi": "Швидкий легкий плаваючий лаунчер додатків для macOS.", "app_Veil": "Приховування іконок панелі меню та справжня прозора панель.", "app_Lenovo": "OpenCore EFI для Lenovo IdeaPad S540-14IWL (Tahoe & Sequoia).", "heroEyebrow": "macOS 13 – 26 Floating Launcher", "heroTitle": "Your apps.<br/>One click away.", "heroSub": "Fullscreen Launchpad feels slow. Spotlight feels empty. Moshi opens instantly in a compact floating window and gets you straight to your apps.", "ctaPrimary": "Download Moshi", "ctaTitle": "Get Moshi for macOS.", "ctaDesc": "Free, open-source (MIT), ~1 MB. Pin it to your Dock or press Option + Space for instant app launching.", "ft_0": "Compact floating window", "fd_0": "Opens right where you are without taking over your whole screen or interrupting your workflow.", "ft_1": "Smooth 60 FPS scrolling", "fd_1": "App icons are pre-rendered in the background and window shadows never redraw while scrolling.", "ft_2": "Dark, Light &amp; List views", "fd_2": "Adapts cleanly to macOS appearance with instant switching between icon grid, categories, and list view.", "ft_3": "⌥ Space &amp; Dock click", "fd_3": "Pin Moshi to your Dock or trigger it anytime with Option + Space. no menu bar icon or Dock dot.", "ft_4": "Zero permissions needed", "fd_4": "Works with SIP enabled and asks for zero Accessibility or Screen Recording permissions.", "ft_5": "Pure SwiftUI &amp; ~1 MB", "fd_5": "Tiny footprint, 16 languages, open-source (MIT), no accounts and no tracking.", "fq_0": "How does the Dock icon work?", "fa_0": "Pin Moshi.app to your Dock. Click once to open, click again (or press Esc) to close. with no running dot and no menu bar clutter.", "fq_1": "Does it need Accessibility or SIP off?", "fa_1": "No. Moshi works with SIP enabled and requires zero system permissions. Option + Space works out of the box.", "fq_2": "Why is scrolling smooth even on older Macs?", "fa_2": "Icons are cached and pre-rendered off the main thread, and the window shadow stays static during scrolling.", "fq_3": "Is Moshi free?", "fa_3": "Yes. 100% free and open-source under MIT, with no accounts, ads, or telemetry."}, "ja": {"navPreview": "プレビュー", "navFeatures": "機能", "navFaq": "FAQ", "navApps": "他のアプリ", "navDownload": "ダウンロード", "navDownloads": "ダウンロード", "navBuilds": "ビルド", "navHardware": "ハードウェア", "eyebrowPreview": "プレビュー", "eyebrowFeatures": "機能", "eyebrowFaq": "よくある質問", "eyebrowApps": "他のアプリ", "featTitle": "クリーン、ネイティブ、高速。", "faqTitle": "よくある質問。", "appsTitle": "ConradZn の他のアプリ", "appsSub": "速さとシンプルさを追求した軽量のネイティブ macOS ユーティリティ。", "ctaGithub": "GitHub で見る", "ctaReleases": "すべてのリリース", "supportMe": "サポートする", "dlThanks": "<strong>ダウンロードありがとうございます！</strong> macOS 向けの無料・オープンソースツールです。気に入ったらコーヒーで応援できます。", "ftReleases": "リリース", "ftLicense": "ライセンス", "ftIssues": "Issue", "app_Skalea": "macOS 向けネイティブ 1:1 小数倍率 HiDPI スケーラー（2倍拡大なし）。", "app_Aera": "Mac・OpenCore のトラックパッドドラッグを 0 ms で解放。", "app_Glyph": "アプリ、フォルダ、システム SSV アイコンを数秒で変更。", "app_LenSMC": "温度管理・60% 充電制限・Fn HUD 対応の Lenovo SMC kext＆アプリ。", "app_Moshi": "高速で軽量なフローティング macOS アプリランチャー。", "app_Veil": "メニューバーアイコンの非表示と完全な透明メニューバー。", "app_Lenovo": "Lenovo IdeaPad S540-14IWL 用 OpenCore EFI（Tahoe & Sequoia）。", "heroEyebrow": "macOS 13 – 26 Floating Launcher", "heroTitle": "すべてのアプリを。<br/>ワンクリックで。", "heroSub": "Fullscreen Launchpad feels slow. Spotlight feels empty. Moshi opens instantly in a compact floating window and gets you straight to your apps.", "ctaPrimary": "Moshi をダウンロード", "ctaTitle": "Get Moshi for macOS.", "ctaDesc": "Free, open-source (MIT), ~1 MB. Pin it to your Dock or press Option + Space for instant app launching.", "ft_0": "Compact floating window", "fd_0": "Opens right where you are without taking over your whole screen or interrupting your workflow.", "ft_1": "Smooth 60 FPS scrolling", "fd_1": "App icons are pre-rendered in the background and window shadows never redraw while scrolling.", "ft_2": "Dark, Light &amp; List views", "fd_2": "Adapts cleanly to macOS appearance with instant switching between icon grid, categories, and list view.", "ft_3": "⌥ Space &amp; Dock click", "fd_3": "Pin Moshi to your Dock or trigger it anytime with Option + Space. no menu bar icon or Dock dot.", "ft_4": "Zero permissions needed", "fd_4": "Works with SIP enabled and asks for zero Accessibility or Screen Recording permissions.", "ft_5": "Pure SwiftUI &amp; ~1 MB", "fd_5": "Tiny footprint, 16 languages, open-source (MIT), no accounts and no tracking.", "fq_0": "How does the Dock icon work?", "fa_0": "Pin Moshi.app to your Dock. Click once to open, click again (or press Esc) to close. with no running dot and no menu bar clutter.", "fq_1": "Does it need Accessibility or SIP off?", "fa_1": "No. Moshi works with SIP enabled and requires zero system permissions. Option + Space works out of the box.", "fq_2": "Why is scrolling smooth even on older Macs?", "fa_2": "Icons are cached and pre-rendered off the main thread, and the window shadow stays static during scrolling.", "fq_3": "Is Moshi free?", "fa_3": "Yes. 100% free and open-source under MIT, with no accounts, ads, or telemetry."}, "ko": {"navPreview": "미리보기", "navFeatures": "기능", "navFaq": "FAQ", "navApps": "더 많은 앱", "navDownload": "다운로드", "navDownloads": "다운로드", "navBuilds": "빌드", "navHardware": "하드웨어", "eyebrowPreview": "미리보기", "eyebrowFeatures": "기능", "eyebrowFaq": "자주 묻는 질문", "eyebrowApps": "더 많은 앱", "featTitle": "깔끔하고 네이티브하며 빠릅니다.", "faqTitle": "자주 묻는 질문.", "appsTitle": "ConradZn의 다른 앱", "appsSub": "속도와 간결함에 집중해 만든 가벼운 네이티브 macOS 유틸리티입니다.", "ctaGithub": "GitHub에서 보기", "ctaReleases": "모든 릴리스", "supportMe": "후원하기", "dlThanks": "<strong>다운로드해 주셔서 감사합니다!</strong> macOS를 위한 무료 오픈소스 앱입니다. 도움이 되었다면 커피 한 잔으로 응원해 주세요.", "ftReleases": "릴리스", "ftLicense": "라이선스", "ftIssues": "이슈", "app_Skalea": "macOS용 네이티브 1:1 소수점 HiDPI 스케일러 (업스케일링 0%).", "app_Aera": "Mac 및 OpenCore 트랙패드 드래그 0 ms 즉시 해제.", "app_Glyph": "앱, 폴더, 시스템 SSV 아이콘을 몇 초 만에 변경.", "app_LenSMC": "온도, 60% 배터리 제한, Fn HUD용 Lenovo SMC kext 및 앱.", "app_Moshi": "빠르고 가벼운 macOS 플로팅 앱 런처.", "app_Veil": "메뉴 막대 아이콘 숨기기 및 완전 투명 메뉴 막대.", "app_Lenovo": "Lenovo IdeaPad S540-14IWL용 OpenCore EFI (Tahoe & Sequoia).", "heroEyebrow": "macOS 13 – 26 Floating Launcher", "heroTitle": "내 앱을.<br/>클릭 한 번으로.", "heroSub": "Fullscreen Launchpad feels slow. Spotlight feels empty. Moshi opens instantly in a compact floating window and gets you straight to your apps.", "ctaPrimary": "Moshi 다운로드", "ctaTitle": "Get Moshi for macOS.", "ctaDesc": "Free, open-source (MIT), ~1 MB. Pin it to your Dock or press Option + Space for instant app launching.", "ft_0": "Compact floating window", "fd_0": "Opens right where you are without taking over your whole screen or interrupting your workflow.", "ft_1": "Smooth 60 FPS scrolling", "fd_1": "App icons are pre-rendered in the background and window shadows never redraw while scrolling.", "ft_2": "Dark, Light &amp; List views", "fd_2": "Adapts cleanly to macOS appearance with instant switching between icon grid, categories, and list view.", "ft_3": "⌥ Space &amp; Dock click", "fd_3": "Pin Moshi to your Dock or trigger it anytime with Option + Space. no menu bar icon or Dock dot.", "ft_4": "Zero permissions needed", "fd_4": "Works with SIP enabled and asks for zero Accessibility or Screen Recording permissions.", "ft_5": "Pure SwiftUI &amp; ~1 MB", "fd_5": "Tiny footprint, 16 languages, open-source (MIT), no accounts and no tracking.", "fq_0": "How does the Dock icon work?", "fa_0": "Pin Moshi.app to your Dock. Click once to open, click again (or press Esc) to close. with no running dot and no menu bar clutter.", "fq_1": "Does it need Accessibility or SIP off?", "fa_1": "No. Moshi works with SIP enabled and requires zero system permissions. Option + Space works out of the box.", "fq_2": "Why is scrolling smooth even on older Macs?", "fa_2": "Icons are cached and pre-rendered off the main thread, and the window shadow stays static during scrolling.", "fq_3": "Is Moshi free?", "fa_3": "Yes. 100% free and open-source under MIT, with no accounts, ads, or telemetry."}, "zh": {"navPreview": "预览", "navFeatures": "功能", "navFaq": "常见问题", "navApps": "更多应用", "navDownload": "下载", "navDownloads": "下载", "navBuilds": "版本", "navHardware": "硬件", "eyebrowPreview": "预览", "eyebrowFeatures": "功能", "eyebrowFaq": "常见问题", "eyebrowApps": "更多应用", "featTitle": "简洁、原生、快速。", "faqTitle": "常见问题。", "appsTitle": "ConradZn 的更多应用", "appsSub": "同样注重速度与简洁的轻量级原生 macOS 工具。", "ctaGithub": "在 GitHub 查看", "ctaReleases": "所有版本", "supportMe": "支持作者", "dlThanks": "<strong>感谢下载！</strong> 免费开源的 macOS 工具。如果它让你的 Mac 更好用，欢迎请我喝杯咖啡。", "ftReleases": "版本", "ftLicense": "许可证", "ftIssues": "问题反馈", "app_Skalea": "真正的 macOS 原生 1:1 分数倍 HiDPI 缩放（零 2× 超采样）。", "app_Aera": "Mac 与 OpenCore 触控板 0 ms 拖放即时释放。", "app_Glyph": "几秒内替换应用、文件夹及系统 SSV 图标包。", "app_LenSMC": "联想温度、60% 电池保护与 Fn HUD 的 SMC 驱动及应用。", "app_Moshi": "快速轻量的 macOS 悬浮应用启动器。", "app_Veil": "勾选隐藏菜单栏图标并实现真正透明的菜单栏。", "app_Lenovo": "Lenovo IdeaPad S540-14IWL OpenCore EFI（Tahoe 与 Sequoia）。", "heroEyebrow": "macOS 13 – 26 Floating Launcher", "heroTitle": "你的应用。<br/>一键即达。", "heroSub": "Fullscreen Launchpad feels slow. Spotlight feels empty. Moshi opens instantly in a compact floating window and gets you straight to your apps.", "ctaPrimary": "下载 Moshi", "ctaTitle": "Get Moshi for macOS.", "ctaDesc": "Free, open-source (MIT), ~1 MB. Pin it to your Dock or press Option + Space for instant app launching.", "ft_0": "Compact floating window", "fd_0": "Opens right where you are without taking over your whole screen or interrupting your workflow.", "ft_1": "Smooth 60 FPS scrolling", "fd_1": "App icons are pre-rendered in the background and window shadows never redraw while scrolling.", "ft_2": "Dark, Light &amp; List views", "fd_2": "Adapts cleanly to macOS appearance with instant switching between icon grid, categories, and list view.", "ft_3": "⌥ Space &amp; Dock click", "fd_3": "Pin Moshi to your Dock or trigger it anytime with Option + Space. no menu bar icon or Dock dot.", "ft_4": "Zero permissions needed", "fd_4": "Works with SIP enabled and asks for zero Accessibility or Screen Recording permissions.", "ft_5": "Pure SwiftUI &amp; ~1 MB", "fd_5": "Tiny footprint, 16 languages, open-source (MIT), no accounts and no tracking.", "fq_0": "How does the Dock icon work?", "fa_0": "Pin Moshi.app to your Dock. Click once to open, click again (or press Esc) to close. with no running dot and no menu bar clutter.", "fq_1": "Does it need Accessibility or SIP off?", "fa_1": "No. Moshi works with SIP enabled and requires zero system permissions. Option + Space works out of the box.", "fq_2": "Why is scrolling smooth even on older Macs?", "fa_2": "Icons are cached and pre-rendered off the main thread, and the window shadow stays static during scrolling.", "fq_3": "Is Moshi free?", "fa_3": "Yes. 100% free and open-source under MIT, with no accounts, ads, or telemetry."}};
-    const SHOTS = {"dark": {"src": "./screenshots/dark.png?v=21", "cls": ""}, "light": {"src": "./screenshots/light.png?v=21", "cls": ""}, "list": {"src": "./screenshots/list.png?v=21", "cls": ""}};
-
-    const savedLang = localStorage.getItem("conradzn_lang");
-    let lang = (savedLang && I18N[savedLang]) ? savedLang : "en";
-
-    function applyLang(l) {
-      lang = I18N[l] ? l : "en";
-      localStorage.setItem("conradzn_lang", lang);
-      document.documentElement.lang = lang;
-      const dict = I18N[lang];
-      document.querySelectorAll("[data-i18n]").forEach((el) => {
-        const key = el.getAttribute("data-i18n");
-        if (dict[key] !== undefined) el.innerHTML = dict[key];
+    // Copy buttons
+    document.querySelectorAll('[data-copy-text]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(btn.dataset.copyText);
+          btn.classList.add('is-copied');
+          setTimeout(() => btn.classList.remove('is-copied'), 1800);
+        } catch (_) {}
       });
-      document.getElementById("langCode").textContent = lang.toUpperCase();
-      document.querySelectorAll(".lang-item").forEach((b) => {
-        b.classList.toggle("active", b.dataset.setLang === lang);
-      });
+    });
+
+    // Live latest release fetch from GitHub API
+    const repo = document.body.dataset.repo;
+    if (repo) {
+      fetch(`https://api.github.com/repos/ConradZn/${repo}/releases/latest`)
+        .then(r => r.ok ? r.json() : null)
+        .then(data => {
+          if (!data || !data.tag_name) return;
+          document.querySelectorAll('[data-latest-ver]').forEach(el => {
+            el.textContent = `Latest version: ${data.tag_name}`;
+          });
+        })
+        .catch(() => {});
     }
 
-    const langBtn = document.getElementById("langBtn");
-    const langMenu = document.getElementById("langMenu");
-    langBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      const open = langMenu.classList.toggle("open");
-      langBtn.setAttribute("aria-expanded", String(open));
-    });
-    document.querySelectorAll(".lang-item").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        applyLang(btn.dataset.setLang);
-        langMenu.classList.remove("open");
-        langBtn.setAttribute("aria-expanded", "false");
-      });
-    });
-    document.addEventListener("click", () => {
-      langMenu.classList.remove("open");
-      langBtn.setAttribute("aria-expanded", "false");
-    });
+    // Optional interactive drag sandbox (Aera)
+    const arena = document.getElementById('dragArena');
+    const card = document.getElementById('dragCard');
+    const target = document.getElementById('dragTarget');
+    if (arena && card) {
+      const stEl = document.getElementById('sbState');
+      const relEl = document.getElementById('sbRelease');
+      let dragging = false, ox = 0, oy = 0, tDown = 0;
 
-    const stageImg = document.getElementById("stageImg");
-    document.querySelectorAll("#shotGroup .seg-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const info = SHOTS[btn.dataset.shot];
-        if (!info) return;
-        document.querySelectorAll("#shotGroup .seg-btn").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        stageImg.classList.add("fading");
-        setTimeout(() => {
-          stageImg.className = "stage-img " + (info.cls || "");
-          stageImg.src = info.src;
-          stageImg.onload = () => stageImg.classList.remove("fading");
-          setTimeout(() => stageImg.classList.remove("fading"), 160);
-        }, 100);
+      card.addEventListener('pointerdown', e => {
+        dragging = true;
+        tDown = performance.now();
+        const r = card.getBoundingClientRect();
+        ox = e.clientX - r.left;
+        oy = e.clientY - r.top;
+        card.setPointerCapture(e.pointerId);
+        card.classList.add('dragging');
+        if (stEl) stEl.textContent = 'Dragging…';
       });
-    });
 
-    const SUPPORT_URL = "https://buymeacoffee.com/ieu8wenfjg";
-    let dlDone = false;
-    document.querySelectorAll("[data-dl-btn]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        if (dlDone) return;
-        dlDone = true;
-        setTimeout(() => {
-          btn.href = SUPPORT_URL;
-          btn.classList.add("btn-support");
-          btn.textContent = (I18N[lang] && I18N[lang].supportMe) || "Support me";
-          document.querySelectorAll("[data-dl-thanks]").forEach((el) => el.classList.add("show"));
-        }, 140);
+      card.addEventListener('pointermove', e => {
+        if (!dragging) return;
+        const ar = arena.getBoundingClientRect();
+        let x = Math.max(8, Math.min(ar.width - card.offsetWidth - 8, e.clientX - ar.left - ox));
+        let y = Math.max(8, Math.min(ar.height - card.offsetHeight - 8, e.clientY - ar.top - oy));
+        card.style.left = x + 'px';
+        card.style.top = y + 'px';
       });
-    });
 
-    applyLang(lang);
+      const endDrag = () => {
+        if (!dragging) return;
+        dragging = false;
+        const dt = Math.round(performance.now() - tDown);
+        card.classList.remove('dragging');
+        if (stEl) stEl.textContent = 'Released cleanly';
+        if (relEl) relEl.textContent = `Drag held ${dt} ms`;
+        if (target) {
+          const cr = card.getBoundingClientRect(), tr = target.getBoundingClientRect();
+          const hit = !(cr.right < tr.left || cr.left > tr.right || cr.bottom < tr.top || cr.top > tr.bottom);
+          target.textContent = hit ? 'Dropped in zone — 0 ms snap!' : 'Drop anywhere here';
+        }
+      };
+      card.addEventListener('pointerup', endDrag);
+      card.addEventListener('pointercancel', endDrag);
+    }
+  });
+})();
+
   </script>
 </body>
 </html>
